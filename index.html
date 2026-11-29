@@ -391,7 +391,7 @@ if(b.owner?.side==="A"){
  let isKeeper=carrier.keeper;
  if(challenger&&distance(challenger,carrier)<(isKeeper?30:22)&&performance.now()>(carrier.shieldUntil||0)&&Math.random()<(isKeeper?0.12:0.045)*step){
    // רק ב-30% מהחטיפות המוצלחות נשרקת עבירה; ב-70% זו חטיפה רגילה.
-   if(Math.random()<0.30){awardFoul(carrier,challenger);return;}
+   if(Math.random()<0.29){awardFoul(carrier,challenger);return;}
    giveOwner("B",challenger.idx);
    game.botWait=0.45;
    game.botPlan="counter";
