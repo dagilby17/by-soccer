@@ -148,7 +148,7 @@ if(pass){
  if(keys.ArrowDown||keys.KeyS)dy=.35
 }
 let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
-b.owner=null;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";b.lastTouchIndex=o.index;if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1));b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
+const goalKickRestart=game.restartType==="goalKick"?game.restartSide:null;b.owner=null;if(goalKickRestart)b.goalKickSide=goalKickRestart;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";b.lastTouchIndex=o.index;if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1));b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
 b.x=p.x+dx*17;b.y=p.y+dy*17;
 }
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -197,7 +197,7 @@ function nearestIndex(team,x,y,skipKeeper=false){let best=skipKeeper?1:0,dist=In
 function hideCrossMeter(){$("#crossMeter").classList.add("hidden");if(game)game.crossMeterActive=false}
 function beginRestart(type,side,x,y){
  if(!game)return;const b=game.ball;game.restartType=type;game.restartSide=side;game.crossMeterActive=false;game.crossLocked=false;game.crossElapsed=0;game.autoHeaderAt=0;
- b.x=x;b.y=y;b.vx=b.vy=0;b.owner=null;b.isShot=false;b.crossing=false;b.lastTouchSide=side;b.lockedUntil=performance.now()+500;
+ b.x=x;b.y=y;b.vx=b.vy=0;b.owner=null;b.isShot=false;b.crossing=false;b.goalKickSide=null;b.lastTouchSide=side;b.lockedUntil=performance.now()+500;
  let idx=(type==="goalKick")?0:nearestIndex(game[side],x,y,true);let taker=game[side][idx];taker.x=x;taker.y=y;
  game[side].forEach((q,i)=>{if(i!==idx){q.x=q.baseHomeX;q.y=q.baseHomeY}});
  giveOwner(side,idx);b.x=x;b.y=y;
@@ -250,7 +250,16 @@ function handleOutOfBounds(){
  if(top||bottom){const side=b.lastTouchSide==="A"?"B":"A";const y=top?field.y+3:field.y+field.h-3;const x=Math.max(field.x+12,Math.min(field.x+field.w-12,b.x));beginRestart("throwIn",side,x,y);return true;}
  if(b.x<field.x||b.x>field.x+field.w){
    const left=b.x<field.x,goalTop=H/2-105,goalBottom=H/2+105;
-   if(b.y>goalTop&&b.y<goalBottom){goal(left?"B":"A");return true;}
+   if(b.y>goalTop&&b.y<goalBottom){
+      const scoring=left?"B":"A";
+      const ownGoalKick=(b.goalKickSide==="A"&&left)||(b.goalKickSide==="B"&&!left);
+      if(ownGoalKick){
+        const cornerY=b.y<H/2?field.y+3:field.y+field.h-3;
+        beginRestart("corner",scoring,left?field.x+3:field.x+field.w-3,cornerY);
+      }else goal(scoring);
+      b.goalKickSide=null;
+      return true;
+    }
    const defending=left?"A":"B",attacking=left?"B":"A";
    // Laws of the game: if a defender (including the goalkeeper) touched it last,
    // the attacking team gets a corner. If the attacker touched it last, it is a goal kick.
@@ -281,8 +290,8 @@ if(b.owner.side==="B"){game.botWait=Math.max(0,game.botWait-dt/1000);let attackG
 if(defender&&distance(defender,owner)<25){b.owner=null;b.lastTouchSide="A";b.vx=-2.5;b.vy=(Math.random()-.5)*2;game.botPlan="under pressure"}
 else if(game.botWait<=0){let inShootingRange=owner.x<field.x+field.w*.28&&Math.abs(owner.y-H/2)<170;
 if(game.restartType==="corner"){launchCornerCross("B",.68);game.botWait=1.1;}
-else if(inShootingRange){b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0;b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
-else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5;b.vy=vy/l*5.5;game.botPlan="pass";game.botWait=1.2}}
+else if(inShootingRange){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0;b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
+else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5;b.vy=vy/l*5.5;game.botPlan="pass";game.botWait=1.2}}
 else {game.botPlan="build";game.botWait=.7;}}}}
 else {b.x+=b.vx*step;b.y+=b.vy*step;b.vx*=.989;b.vy*=.989;b.vy+=(game.ballGravity||0)*step;b.vx+=-(game.ballCurve||0)*b.vy*.012*step;if(performance.now()<(game.ballMagnetUntil||0)){const target=controlled(),dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy)||1,m=game.ballMagnetStrength||.1;b.vx+=dx/d*m*step;b.vy+=dy/d*m*step;}// Slightly encourage loose balls near the touchlines/end lines to run out more often,
 // creating more corners, throw-ins and goal kicks without forcing a restart.
@@ -316,7 +325,7 @@ for(let side of ["A","B"]){
 }
 }
 // Record the last team to touch a moving ball, including defenders and goalkeepers.
-if(!b.owner){for(const side of ["A","B"]){for(const q of game[side]){if(distance(q,b)<(q.keeper?23:19)){b.lastTouchSide=side;b.lastTouchIndex=game[side].indexOf(q);}}}}
+if(!b.owner){for(const side of ["A","B"]){for(const q of game[side]){if(distance(q,b)<(q.keeper?23:19)){b.lastTouchSide=side;b.lastTouchIndex=game[side].indexOf(q);if(b.goalKickSide&&side!==b.goalKickSide)b.goalKickSide=null;else if(b.goalKickSide&&game[side].indexOf(q)!==0)b.goalKickSide=null;}}}}
 // Team A AI: one player presses loose ball; other players keep shape and create passing options.
 game.A.forEach((q,i)=>{if(i===selected||q.keeper)return;let tx=q.homeX+(b.x-W/2)*.18,ty=q.homeY+(b.y-q.homeY)*.12;if(!b.owner&&i===nearest(game.A,b.x,b.y,true)){tx=b.x;ty=b.y}else if(b.owner?.side==="A"){tx=q.homeX+(b.x-W/2)*.22;ty=q.homeY+(b.y-q.homeY)*.16}moveToward(q,tx,ty,2.2*(game.teammateSpeed||1),step);if(!b.owner&&distance(q,b)<20&&Math.hypot(b.vx,b.vy)<3)giveOwner("A",i)});
 // After a cross, teammates sprint into the penalty area; pressing R sends the selected runner toward the dropping ball.
