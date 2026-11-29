@@ -23,7 +23,7 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 @media(min-width:800px){.gamegrid{display:grid;grid-template-columns:1fr 260px;gap:12px;align-items:start}.side{position:sticky;top:10px}}
 
 
-#creatorModal{z-index:30}#creatorBox{width:min(100%,1000px);height:90vh;display:flex;flex-direction:column;gap:10px}#creatorTools{display:flex;gap:8px;flex-wrap:wrap}#creatorSearch{flex:1;min-width:180px;padding:11px;border-radius:10px;border:1px solid #456173;font:inherit}#cheatList{overflow:auto;display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:7px;padding:4px;align-content:start}#cheatList button{font-size:13px;padding:10px;text-align:right;background:#263f54;color:#fff;border:1px solid #46657a}#cheatList button:hover{background:#7040a0}#creatorCount{color:#b7cbd7;font-size:13px}
+
 </style>
 </head>
 <body>
@@ -62,7 +62,7 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 <p>🟡 השחקן בשליטתך מסומן בעיגול צהוב. אפשר גם לבחור בשוער (GK).</p>
 <p>🔵 שחקני הקבוצה שלך</p><p>🔴 היריבים</p>
 <p>מסירה מכוונת לפי כיוון התנועה. השוער יכול להיות יעד למסירה, לצאת מהשער ולעלות קדימה כשהוא בשליטתך.</p>
-<button id="creatorBtn" style="width:100%;background:#7b2cbf;color:white;margin-bottom:8px">🛠️ היוצר שלי – 1,101 צ׳יטים</button><button class="danger" id="reset">⏹ סיים / איפוס</button>
+<button class="danger" id="reset">⏹ סיים / איפוס</button>
 </aside>
 </div>
 </div>
@@ -71,7 +71,7 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 
 <div class="modal hidden" id="endModal"><div class="modalbox"><h2 id="endTitle">המשחק הסתיים!</h2><p id="endText"></p><div id="endChoices" class="actions"></div><button id="again">משחק חדש</button></div></div>
 <div class="modal hidden" id="foulModal"><div class="modalbox" style="max-width:560px;text-align:center"><h2 id="foulTitle">🟨 עבירה! בעיטה חופשית</h2><p id="foulDesc">עצור את הריבוע באזור הירוק!</p><div style="position:relative;height:180px;margin:18px auto;max-width:320px;background:linear-gradient(90deg,#d62828 0%,#d62828 18%,#f4a261 18%,#f4a261 36%,#2a9d55 36%,#2a9d55 64%,#f4a261 64%,#f4a261 82%,#d62828 82%,#d62828 100%);border:4px solid #fff;border-radius:14px;overflow:hidden"><div id="foulMarker" style="position:absolute;left:0%;top:50%;width:28px;height:28px;background:#fff;border:3px solid #15232c;border-radius:5px;transform:translate(-50%,-50%) rotate(0deg);box-shadow:0 0 9px #000"></div></div><div style="display:flex;justify-content:space-between;font-weight:bold"><span style="color:#ff4b4b">אדום – חלש</span><span style="color:#20d66b">ירוק – מצטיין</span><span style="color:#ff4b4b">אדום – חלש</span></div><button id="stopFoulMeter" style="width:100%;margin-top:18px;font-size:20px">🛑 עצור את הריבוע!</button></div></div>
-<div class="modal hidden" id="creatorModal"><div class="modalbox" id="creatorBox"><div class="row" style="justify-content:space-between"><h2 style="margin:0;color:#d6a6ff">🛠️ היוצר שלי – מרכז הצ׳יטים</h2><button id="closeCreator" class="danger">סגור ✖</button></div><p style="margin:0">1,101 צ׳יטים שונים! בחר צ׳יט מהרשימה כדי להפעיל אותו מיד במשחק. אפשר להפעיל כמה צ׳יטים ברצף!</p><div id="creatorNotice" style="background:#1b3444;border:1px solid #526b7c;border-radius:10px;padding:9px;color:#f4f7fb">💡 פתח משחק, בחר צ׳יט מהרשימה והוא יפעל מיד.</div><div id="creatorTools"><input id="creatorSearch" placeholder="🔎 חפש צ׳יט..."><span id="creatorCount"></span></div><div id="cheatList"></div></div></div>
+</div>
 <div class="modal hidden" id="endModal"><div class="modalbox"><h2 id="endTitle">המשחק הסתיים!</h2><p id="endText"></p><div id="endChoices" class="actions"></div><button id="again">משחק חדש</button></div></div>
 <script>
 const clubs=[
@@ -102,8 +102,14 @@ $("#teamA").value=0;$("#teamB").value=clubCount;
 let game=null,keys={},last=0,selected=9;
 const W=2400,H=1455,field={x:60,y:50,w:2280,h:1355};
 const difficulty={easy:{speed:.65,enemySpeed:.65,press:.018,passRate:.35,wait:2200},medium:{speed:.85,enemySpeed:.85,press:.027,passRate:.58,wait:1800},hard:{speed:1,enemySpeed:1,press:.038,passRate:.78,wait:1400},extreme:{speed:1,enemySpeed:1.18,press:.055,passRate:.94,wait:850}};
-function formation(){return [[.08,.5],[.25,.18],[.25,.38],[.25,.62],[.25,.82],[.46,.25],[.46,.5],[.46,.75],[.68,.22],[.68,.5],[.68,.78]]}
-function makeTeam(side,club){return formation().map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,stamina:1}})}
+function formation(club=0){
+ const f433=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.46,.22],[.46,.5],[.46,.78],[.72,.18],[.75,.5],[.72,.82]];
+ const f4231=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.40,.35],[.40,.65],[.58,.18],[.60,.5],[.58,.82],[.78,.5]];
+ const f352=[[.08,.5],[.28,.25],[.28,.5],[.28,.75],[.48,.12],[.48,.32],[.48,.5],[.48,.68],[.48,.88],[.76,.35],[.76,.65]];
+ const f442=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.48,.15],[.48,.38],[.48,.62],[.48,.85],[.75,.35],[.75,.65]];
+ return [f433,f4231,f433,f4231,f442,f352,f433,f4231,f4231,f433,f433,f4231,f352,f433,f352,f433,f442,f433,f433,f442,f433,f442,f433,f433,f433,f4231,f433,f4231,f433,f4231,f442,f433][club]||f433;
+}
+function makeTeam(side,club){return formation(club).map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,stamina:1}})}
 function start(){let a=+$("#teamA").value,b=+$("#teamB").value;if(a===b){b=(b+1)%clubs.length;$("#teamB").value=b}
 game={A:makeTeam("A",a),B:makeTeam("B",b),ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,radius:8,lockedUntil:0,lastTouchSide:"A",isShot:false},enemyFrozenUntil:0,enemySlowUntil:0,enemySlowMultiplier:.22,enemyKeeperAwayUntil:0,userKeeperAwayUntil:0,userBoostUntil:0,userBoostMultiplier:2.5,ballMagnetUntil:0,ballMagnetStrength:0,shotBoost:1,scores:[0,0],minutes:+$("#duration").value,elapsed:0,playing:true,paused:0,goalFlash:0,diff:difficulty[$("#difficulty").value],kickoffSide:"A",botWait:0,botPlan:"build",keeperCaught:false,phase:"regular",extraElapsed:0,penaltyA:0,penaltyB:0,penaltyRound:0,teammateSpeed:1,opponentWobble:0,opponentSize:1,teammateSize:1,playerAura:null,ballTrail:null,ballCurve:0,ballGravity:0,ballBounce:.45,shotBoost:1,passBoost:1,timeScale:1,pitchTint:null,weather:null,customColors:null,particles:[],weatherSeed:0,foulMeterTimer:null,foulMeterStart:0,foulMeterPosition:0,foulMeterDirection:1,foulType:null,foulSpot:null};
 selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent;$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A")}
@@ -111,7 +117,7 @@ function reset(){game=null;$("#endModal").classList.add("hidden");$("#setup").cl
 function nearest(team,x,y,skipKeeper=false){let best=-1,d=Infinity;team.forEach((p,i)=>{if(skipKeeper&&p.keeper)return;let q=(p.x-x)**2+(p.y-y)**2;if(q<d){d=q;best=i}});return best}
 function controlled(){return game.A[selected]}
 function giveOwner(side,index){if(!game)return;
- game.ball.crossing=false;game.ball.lastTouchSide=side;game.ball.lockedUntil=0;game.ball.owner={side,index};let p=game[side][index];if(side==="A")selected=index;game.ball.x=p.x+(side==="A"?14:-14);game.ball.y=p.y;game.ball.vx=game.ball.vy=0}
+ game.ball.crossing=false;game.ball.lastTouchSide=side;game.ball.lastTouchIndex=index;game.ball.lockedUntil=0;game.ball.owner={side,index};let p=game[side][index];if(side==="A")selected=index;game.ball.x=p.x+(side==="A"?14:-14);game.ball.y=p.y;game.ball.vx=game.ball.vy=0}
 function kickoff(side){game.ball.x=W/2;game.ball.y=H/2;game.ball.vx=game.ball.vy=0;game.ball.owner=null;game.kickoffSide=side;game.paused=1.4;game.botWait=game.diff.wait/1000;game.A.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.B.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.ball.lockedUntil=0;if(side==="A")giveOwner("A",6);else giveOwner("B",6);$("#status").textContent=side==="A"?"הכדור שלך – פתיחת משחק":"פתיחת משחק – היריב מתחיל"}
 function kick(pass=false,through=false){
 if(!game||!game.playing||game.paused>0)return;
@@ -142,7 +148,7 @@ if(pass){
  if(keys.ArrowDown||keys.KeyS)dy=.35
 }
 let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
-b.owner=null;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1));b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
+b.owner=null;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";b.lastTouchIndex=o.index;if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1));b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
 b.x=p.x+dx*17;b.y=p.y+dy*17;
 }
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -171,11 +177,20 @@ function takeFoulKick(){
 $('#stopFoulMeter').onclick=takeFoulKick;
 function tackle(slide){if(!game||game.paused>0)return;let p=controlled(),b=game.ball;if(b.owner?.side==="B"){let q=game.B[b.owner.index];if(distance(p,q)<(slide?65:42)){b.owner=null;giveOwner("A",selected)}}else if(!b.owner&&distance(p,b)<(slide?70:45))giveOwner("A",selected)}
 function goal(scoring){
+ const scorerTeam=game[scoring];
+ let scorerIndex=game.ball.lastTouchSide===scoring?game.ball.lastTouchIndex:null;
+ if(!Number.isInteger(scorerIndex)||!scorerTeam[scorerIndex])scorerIndex=nearest(scorerTeam,game.ball.x,game.ball.y,true);
+ const scorer=scorerTeam[scorerIndex]||scorerTeam[9];
+ game.goalScorerName=playerInfo(scorer,scorerIndex??9).name;
+ game.goalScorerUntil=performance.now()+3600;
  game.scores[scoring==="A"?0:1]++;
+ // Crowd celebration after every goal.
+ game.crowdCheerUntil=performance.now()+2600;
+ for(let n=0;n<90;n++){const a=Math.random()*Math.PI*2,v=2+Math.random()*7;game.particles.push({x:W/2+(Math.random()-.5)*500,y:field.y+field.h*.25+Math.random()*field.h*.5,vx:Math.cos(a)*v,vy:Math.sin(a)*v-3,size:3+Math.random()*4,color:["#ffd700","#ffffff","#e53935","#1976d2","#43a047"][n%5],life:4200,until:performance.now()+4200});}
  $("#scoreA").textContent=game.scores[0];$("#scoreB").textContent=game.scores[1];
  if(game.phase==="golden"){endGame(scoring==="A"?"ניצחת ב-GOLDEN GOAL!":"היריבה ניצחה ב-GOLDEN GOAL!");return}
  $("#status").textContent="⚽ גול!";kickoff(scoring==="A"?"B":"A");game.paused=2.2;game.botWait=game.diff.wait/1000+1.2;
- $("#status").textContent=`גול לקבוצה ${scoring==="A"?"שלך":"היריבה"}! ${scoring==="A"?"היריב":"אתה"} פותח`;
+ $("#status").textContent=`⚽ גווווול! הקהל בטירוף! ${scoring==="A"?"גול לקבוצה שלך":"גול ליריבה"}!`;
 }
 function moveToward(p,x,y,speed,step){let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;let n=Math.min(d,speed*step);p.x+=dx/d*n;p.y+=dy/d*n;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y))}
 function nearestIndex(team,x,y,skipKeeper=false){let best=skipKeeper?1:0,dist=Infinity;team.forEach((q,i)=>{if(skipKeeper&&q.keeper)return;const d=(q.x-x)**2+(q.y-y)**2;if(d<dist){dist=d;best=i}});return best}
@@ -301,7 +316,7 @@ for(let side of ["A","B"]){
 }
 }
 // Record the last team to touch a moving ball, including defenders and goalkeepers.
-if(!b.owner){for(const side of ["A","B"]){for(const q of game[side]){if(distance(q,b)<(q.keeper?23:19))b.lastTouchSide=side;}}}
+if(!b.owner){for(const side of ["A","B"]){for(const q of game[side]){if(distance(q,b)<(q.keeper?23:19)){b.lastTouchSide=side;b.lastTouchIndex=game[side].indexOf(q);}}}}
 // Team A AI: one player presses loose ball; other players keep shape and create passing options.
 game.A.forEach((q,i)=>{if(i===selected||q.keeper)return;let tx=q.homeX+(b.x-W/2)*.18,ty=q.homeY+(b.y-q.homeY)*.12;if(!b.owner&&i===nearest(game.A,b.x,b.y,true)){tx=b.x;ty=b.y}else if(b.owner?.side==="A"){tx=q.homeX+(b.x-W/2)*.22;ty=q.homeY+(b.y-q.homeY)*.16}moveToward(q,tx,ty,2.2*(game.teammateSpeed||1),step);if(!b.owner&&distance(q,b)<20&&Math.hypot(b.vx,b.vy)<3)giveOwner("A",i)});
 // After a cross, teammates sprint into the penalty area; pressing R sends the selected runner toward the dropping ball.
@@ -392,9 +407,9 @@ if(game.phase==="regular"){
 }
 function showEnd(title,text,buttons=[]){game.playing=false;$("#endTitle").textContent=title;$("#endText").innerHTML=text;const box=$("#endChoices");box.innerHTML="";buttons.forEach(({label,fn})=>{const b=document.createElement("button");b.textContent=label;b.onclick=fn;box.appendChild(b)});$("#again").classList.remove("hidden");$("#endModal").classList.remove("hidden")}
 function endGame(message="שריקת הסיום!"){
- game.playing=false;let result=game.scores[0]===game.scores[1]?"תיקו":"המנצחת: "+(game.scores[0]>game.scores[1]?$("#nameA").textContent:$("#nameB").textContent);
- showEnd(message,`תוצאה: ${game.scores[0]} - ${game.scores[1]}
-${result}`);
+ game.playing=false;const tied=game.scores[0]===game.scores[1];let result=tied?"תיקו":"המנצחת: "+(game.scores[0]>game.scores[1]?$("#nameA").textContent:$("#nameB").textContent);
+ if(!tied){for(let n=0;n<260;n++){const a=Math.random()*Math.PI*2,v=2+Math.random()*8;game.particles.push({x:W/2+(Math.random()-.5)*800,y:H/2+(Math.random()-.5)*400,vx:Math.cos(a)*v,vy:Math.sin(a)*v-4,size:3+Math.random()*5,color:["#ffd700","#ffffff","#e53935","#1976d2","#43a047","#ff7ad9"][n%6],life:6500,until:performance.now()+6500});}}
+ showEnd(tied?message:"🏆🎉 "+message,`תוצאה: ${game.scores[0]} - ${game.scores[1]}<br>${result}${tied?"":"<br>🎊 הקונפטי באוויר!"}`);
 }
 function showTieChoices(){
  game.playing=false;
@@ -644,28 +659,73 @@ addCheatFamily('זמן – קצב המשחק',i=>{const scale=+(0.4+i*.07).toFix
 
 // 1001: ניצחון טכני לקבוצה שלך – קובע תוצאה 3:0 ומסיים מיד את המשחק.
 cheatCatalog.push({id:1001,cat:'תוצאה – ניצחון טכני',name:'ניצחון טכני – ניצחון מיידי 3:0',run:()=>{game.scores[0]=3;game.scores[1]=0;creatorSetScore();endGame('🏆 ניצחון טכני!');}});
-const allCheats=cheatCatalog;
-function renderCheats(){
- const query=($('#creatorSearch').value||'').trim().toLowerCase();
- const list=allCheats.filter(c=>(c.name+' '+c.cat+' '+String(c.id)).toLowerCase().includes(query));
- $('#creatorCount').textContent=`מוצגים ${list.length} מתוך ${allCheats.length} צ׳יטים שונים`;
- $('#cheatList').innerHTML='';
- list.forEach(c=>{
-  const b=document.createElement('button');b.type='button';b.textContent=`#${String(c.id).padStart(3,'0')} · ${c.name}`;b.title=c.cat;
-  b.addEventListener('click',()=>{
-   if(!game){$('#creatorNotice').textContent='⚠️ צריך להתחיל משחק לפני הפעלת צ׳יטים.';return;}
-   try{c.run();$('#creatorNotice').textContent=`✅ צ׳יט #${String(c.id).padStart(3,'0')} הופעל: ${c.name}`;$('#status').textContent=`🛠️ צ׳יט #${String(c.id).padStart(3,'0')}: ${c.name}`;}
-   catch(e){console.error('Cheat failed:',c.id,c.name,e);$('#creatorNotice').textContent=`⚠️ צ׳יט #${String(c.id).padStart(3,'0')} נכשל. אפשר לנסות שוב אחרי התחלת משחק חדש.`;}
-  });$('#cheatList').appendChild(b);
- });
-}
-$('#creatorBtn').addEventListener('click',()=>{$('#creatorModal').classList.remove('hidden');$('#creatorNotice').textContent=game?'בחר צ׳יט מהרשימה והוא יופעל מיד!':'💡 הרשימה פתוחה. התחל משחק, ואז לחץ על צ׳יט כדי להפעיל אותו.';renderCheats();});
-$('#closeCreator').onclick=()=>$('#creatorModal').classList.add('hidden');
-$('#creatorSearch').addEventListener('input',renderCheats);
 function shadeHex(hex,delta){try{let n=parseInt(hex.slice(1),16),r=Math.max(0,Math.min(255,(n>>16)+delta)),g=Math.max(0,Math.min(255,((n>>8)&255)+delta)),b=Math.max(0,Math.min(255,(n&255)+delta));return "#"+((1<<24)+(r<<16)+(g<<8)+b).toString(16).slice(1)}catch(e){return hex}}
+
+// Starting elevens are fixed by team selection; player labels are rendered below every shirt.
+const lineups={
+0:[[1,"Joan García"],[2,"João Cancelo"],[5,"Pau Cubarsí"],[23,"Jules Koundé"],[3,"Alejandro Balde"],[6,"Gavi"],[8,"Pedri"],[20,"Dani Olmo"],[11,"Raphinha"],[10,"Lamine Yamal"],[17,"Anthony Gordon"]],
+1:[[1,"Thibaut Courtois"],[2,"Dani Carvajal"],[3,"Éder Militão"],[22,"Antonio Rüdiger"],[23,"Ferland Mendy"],[8,"Federico Valverde"],[5,"Jude Bellingham"],[14,"Aurélien Tchouaméni"],[11,"Rodrygo"],[9,"Endrick"],[7,"Vinícius Júnior"]],
+2:[[1,"Manuel Neuer"],[6,"Joshua Kimmich"],[2,"Dayot Upamecano"],[4,"Matthijs de Ligt"],[19,"Alphonso Davies"],[8,"Leon Goretzka"],[17,"Michael Olise"],[10,"Jamal Musiala"],[7,"Serge Gnabry"],[9,"Harry Kane"],[11,"Kingsley Coman"]],
+3:[[1,"Gianluigi Donnarumma"],[2,"Achraf Hakimi"],[5,"Marquinhos"],[37,"Milan Škriniar"],[25,"Nuno Mendes"],[17,"Vitinha"],[8,"Fabián Ruiz"],[33,"Warren Zaïre-Emery"],[10,"Ousmane Dembélé"],[7,"Kylian Mbappé"],[29,"Bradley Barcola"]],
+4:[[1,"Michele Di Gregorio"],[4,"Federico Gatti"],[3,"Bremer"],[6,"Danilo"],[27,"Andrea Cambiaso"],[5,"Manuel Locatelli"],[16,"Weston McKennie"],[8,"Teun Koopmeiners"],[10,"Kenan Yıldız"],[9,"Dušan Vlahović"],[7,"Francisco Conceição"]],
+5:[[1,"Yann Sommer"],[2,"Denzel Dumfries"],[6,"Stefan de Vrij"],[15,"Francesco Acerbi"],[32,"Federico Dimarco"],[23,"Nicolò Barella"],[20,"Hakan Çalhanoğlu"],[22,"Henrikh Mkhitaryan"],[10,"Lautaro Martínez"],[9,"Marcus Thuram"],[7,"Piotr Zieliński"]],
+6:[[16,"Mike Maignan"],[2,"Davide Calabria"],[28,"Malick Thiaw"],[23,"Fikayo Tomori"],[19,"Theo Hernández"],[8,"Ruben Loftus-Cheek"],[14,"Tijjani Reijnders"],[10,"Rafael Leão"],[11,"Christian Pulisic"],[9,"Olivier Giroud"],[21,"Samuel Chukwueze"]],
+7:[[31,"Ederson"],[2,"Kyle Walker"],[3,"Rúben Dias"],[25,"Manuel Akanji"],[24,"Joško Gvardiol"],[16,"Rodri"],[17,"Kevin De Bruyne"],[20,"Bernardo Silva"],[47,"Phil Foden"],[9,"Erling Haaland"],[11,"Jérémy Doku"]],
+8:[[24,"André Onana"],[20,"Diogo Dalot"],[5,"Harry Maguire"],[6,"Lisandro Martínez"],[23,"Luke Shaw"],[18,"Casemiro"],[8,"Bruno Fernandes"],[37,"Kobbie Mainoo"],[10,"Marcus Rashford"],[11,"Rasmus Højlund"],[17,"Alejandro Garnacho"]],
+9:[[1,"Robert Sánchez"],[24,"Reece James"],[6,"Thiago Silva"],[2,"Axel Disasi"],[3,"Marc Cucurella"],[8,"Enzo Fernández"],[25,"Moisés Caicedo"],[23,"Conor Gallagher"],[20,"Cole Palmer"],[15,"Nicolas Jackson"],[7,"Raheem Sterling"]],
+10:[[1,"Guglielmo Vicario"],[23,"Pedro Porro"],[17,"Cristian Romero"],[37,"Micky van de Ven"],[38,"Destiny Udogie"],[8,"Yves Bissouma"],[10,"James Maddison"],[21,"Dejan Kulusevski"],[22,"Brennan Johnson"],[7,"Heung-min Son"],[9,"Richarlison"]],
+11:[[1,"Gregor Kobel"],[26,"Julian Ryerson"],[15,"Mats Hummels"],[4,"Nico Schlotterbeck"],[5,"Ramy Bensebaini"],[20,"Marcel Sabitzer"],[23,"Emre Can"],[19,"Julian Brandt"],[10,"Jadon Sancho"],[14,"Niclas Füllkrug"],[21,"Donyell Malen"]],
+12:[[1,"Mile Svilar"],[2,"Rick Karsdorp"],[23,"Gianluca Mancini"],[14,"Diego Llorente"],[5,"Evan Ndicka"],[4,"Bryan Cristante"],[16,"Leandro Paredes"],[7,"Lorenzo Pellegrini"],[21,"Paulo Dybala"],[90,"Romelu Lukaku"],[92,"Stephan El Shaarawy"]],
+13:[[1,"Alisson Becker"],[66,"Trent Alexander-Arnold"],[4,"Virgil van Dijk"],[5,"Ibrahima Konaté"],[26,"Andy Robertson"],[10,"Alexis Mac Allister"],[8,"Dominik Szoboszlai"],[17,"Curtis Jones"],[11,"Mohamed Salah"],[9,"Darwin Núñez"],[7,"Luis Díaz"]],
+14:[[13,"Jan Oblak"],[16,"Nahuel Molina"],[2,"José María Giménez"],[20,"Axel Witsel"],[22,"Mario Hermoso"],[14,"Marcos Llorente"],[6,"Koke"],[5,"Rodrigo De Paul"],[7,"Antoine Griezmann"],[19,"Álvaro Morata"],[10,"Ángel Correa"]],
+15:[[13,"Rui Silva"],[2,"Héctor Bellerín"],[6,"Germán Pezzella"],[28,"Chadi Riad"],[3,"Juan Miranda"],[5,"Guido Rodríguez"],[21,"Marc Roca"],[10,"Ayoze Pérez"],[22,"Isco"],[12,"Willian José"],[11,"Luiz Henrique"]],
+16:[[1,"Joan García"],[2,"Óscar Gil"],[5,"Fernando Calero"],[4,"Leandro Cabrera"],[12,"Ramon"],[6,"Denis Suárez"],[10,"Sergi Darder"],[8,"Keidi Bare"],[7,"Javi Puado"],[9,"Martin Braithwaite"],[11,"Nico Melamed"]],
+17:[[22,"David Raya"],[4,"Ben White"],[2,"William Saliba"],[6,"Gabriel Magalhães"],[35,"Oleksandr Zinchenko"],[8,"Martin Ødegaard"],[41,"Declan Rice"],[29,"Kai Havertz"],[7,"Bukayo Saka"],[9,"Gabriel Jesus"],[11,"Gabriel Martinelli"]],
+18:[[13,"Filip Jørgensen"],[8,"Juan Foyth"],[3,"Raúl Albiol"],[2,"Matteo Gabbia"],[24,"Alfonso Pedraza"],[10,"Dani Parejo"],[6,"Étienne Capoue"],[16,"Álex Baena"],[7,"Gerard Moreno"],[11,"Alexander Sørloth"],[9,"Arnaut Danjuma"]],
+19:[[25,"Giorgi Mamardashvili"],[20,"Dimitri Foulquier"],[3,"Cristhian Mosquera"],[15,"Cenk Özkacar"],[14,"José Gayà"],[18,"Pepelu"],[8,"Javi Guerra"],[16,"Diego López"],[10,"André Almeida"],[9,"Hugo Duro"],[11,"Peter Federico"]],
+20:[[1,"Bart Verbruggen"],[2,"Tariq Lamptey"],[29,"Jan Paul van Hecke"],[5,"Lewis Dunk"],[30,"Pervis Estupiñán"],[13,"Pascal Groß"],[6,"James Milner"],[10,"Facundo Buonanotte"],[7,"Solly March"],[18,"Danny Welbeck"],[22,"Kaoru Mitoma"]],
+21:[[1,"Marvin Schwäbe"],[2,"Benno Schmitz"],[4,"Timo Hübers"],[24,"Julian Chabot"],[17,"Leart Paqarada"],[6,"Eric Martel"],[8,"Denis Huseinbašić"],[7,"Dejan Ljubičić"],[11,"Florian Kainz"],[27,"Davie Selke"],[9,"Linton Maina"]],
+22:[[1,"Drake Callender"],[2,"DeAndre Yedlin"],[6,"Tomás Avilés"],[31,"Kamal Miller"],[18,"Jordi Alba"],[5,"Sergio Busquets"],[8,"Diego Gómez"],[11,"Facundo Farías"],[10,"Lionel Messi"],[9,"Luis Suárez"],[16,"Robert Taylor"]],
+23:[[1,"Emiliano Martínez"],[26,"Nahuel Molina"],[13,"Cristian Romero"],[19,"Nicolás Otamendi"],[3,"Nicolás Tagliafico"],[7,"Rodrigo De Paul"],[20,"Alexis Mac Allister"],[8,"Enzo Fernández"],[10,"Lionel Messi"],[9,"Julián Álvarez"],[11,"Ángel Di María"]],
+24:[[1,"Alisson"],[2,"Danilo"],[3,"Marquinhos"],[4,"Éder Militão"],[6,"Alex Sandro"],[5,"Casemiro"],[8,"Bruno Guimarães"],[10,"Neymar"],[7,"Vinícius Júnior"],[9,"Richarlison"],[11,"Raphinha"]],
+25:[[1,"Mike Maignan"],[2,"Benjamin Pavard"],[4,"Dayot Upamecano"],[5,"Jules Koundé"],[22,"Theo Hernández"],[8,"Aurélien Tchouaméni"],[7,"Antoine Griezmann"],[14,"Adrien Rabiot"],[10,"Kylian Mbappé"],[9,"Olivier Giroud"],[11,"Ousmane Dembélé"]],
+26:[[1,"Unai Simón"],[2,"Dani Carvajal"],[4,"Aymeric Laporte"],[5,"Robin Le Normand"],[3,"Alejandro Balde"],[16,"Rodri"],[8,"Fabián Ruiz"],[10,"Dani Olmo"],[19,"Lamine Yamal"],[7,"Álvaro Morata"],[17,"Nico Williams"]],
+27:[[1,"Jordan Pickford"],[2,"Kyle Walker"],[5,"John Stones"],[6,"Harry Maguire"],[3,"Luke Shaw"],[4,"Declan Rice"],[8,"Jordan Henderson"],[10,"Jude Bellingham"],[7,"Bukayo Saka"],[9,"Harry Kane"],[11,"Phil Foden"]],
+28:[[1,"Diogo Costa"],[2,"Diogo Dalot"],[4,"Rúben Dias"],[3,"Pepe"],[5,"Raphaël Guerreiro"],[6,"João Palhinha"],[8,"Bruno Fernandes"],[10,"Bernardo Silva"],[7,"Cristiano Ronaldo"],[9,"Gonçalo Ramos"],[11,"Rafael Leão"]],
+29:[[1,"Manuel Neuer"],[2,"Antonio Rüdiger"],[4,"Jonathan Tah"],[15,"Nico Schlotterbeck"],[18,"Maximilian Mittelstädt"],[6,"Joshua Kimmich"],[8,"Toni Kroos"],[10,"Jamal Musiala"],[7,"Kai Havertz"],[9,"Niclas Füllkrug"],[11,"Florian Wirtz"]],
+30:[[1,"Daniel Peretz"],[2,"Eli Dasa"],[5,"Raz Shlomo"],[4,"Miguel Vítor"],[3,"Roy Revivo"],[6,"Neta Lavi"],[8,"Dor Peretz"],[10,"Oscar Gloukh"],[7,"Manor Solomon"],[9,"Shon Weissman"],[11,"Eran Zahavi"]],
+31:[[1,"Gianluigi Donnarumma"],[2,"Giovanni Di Lorenzo"],[5,"Alessandro Bastoni"],[3,"Federico Dimarco"],[4,"Leonardo Bonucci"],[8,"Jorginho"],[18,"Nicolò Barella"],[6,"Marco Verratti"],[10,"Federico Chiesa"],[9,"Ciro Immobile"],[11,"Domenico Berardi"]]
+};
+function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,role:i===0?"GK":""}}
+function drawShirt(p,side,i,color,scale){
+ const info=playerInfo(p,i),keeper=!!p.keeper,sz=(keeper?17:14)*scale;
+ ctx.save();ctx.translate(p.x,p.y);
+ if(side==="A"&&performance.now()<(p.shieldUntil||0)){ctx.shadowColor="#65e8ff";ctx.shadowBlur=18;}
+ if(side==="A"&&game.playerAura){ctx.shadowColor=game.playerAura;ctx.shadowBlur=20;}
+ // Shirt silhouette: sleeves, shoulders and tapered torso.
+ ctx.beginPath();ctx.moveTo(-sz*.42,-sz*.58);ctx.lineTo(-sz*.92,-sz*.28);ctx.lineTo(-sz*1.12,sz*.18);ctx.lineTo(-sz*.78,sz*.38);ctx.lineTo(-sz*.58,sz*.12);ctx.lineTo(-sz*.52,sz*.95);ctx.lineTo(sz*.52,sz*.95);ctx.lineTo(sz*.58,sz*.12);ctx.lineTo(sz*.78,sz*.38);ctx.lineTo(sz*1.12,sz*.18);ctx.lineTo(sz*.92,-sz*.28);ctx.lineTo(sz*.42,-sz*.58);ctx.closePath();
+ const c1=keeper?(side==="A"?"#F5D328":"#E9A4FF"):color;
+ ctx.fillStyle=c1;ctx.fill();ctx.shadowBlur=0;ctx.save();ctx.clip();
+ if(!keeper){
+  if(p.club===0){ctx.fillStyle="#004D98";for(let x=-sz*1.1;x<sz*1.2;x+=sz*.48)ctx.fillRect(x,-sz,sz*.23,sz*2.1);ctx.fillStyle="#A50044";ctx.fillRect(-sz*.15,-sz,sz*.30,sz*2.1);}
+  else {ctx.fillStyle=clubs[p.club][3]||"#fff";for(let x=-sz*1.1;x<sz*1.2;x+=sz*.75)ctx.fillRect(x,-sz,sz*.28,sz*2.1);}
+ }else{ctx.fillStyle=side==="A"?"#111827":"#102A43";ctx.fillRect(-sz*1.2,-sz,sz*2.4,sz*2.1);}
+ ctx.restore();ctx.strokeStyle="#fff";ctx.lineWidth=1.8;ctx.stroke();
+ ctx.fillStyle="#fff";ctx.font=`bold ${Math.max(9,sz*.66)}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(info.number),0,sz*.18);
+ ctx.restore();
+ if(side==="A"&&i===selected){ctx.save();ctx.strokeStyle="#ffd166";ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,sz*1.35,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("▼",p.x,p.y-sz*1.45);ctx.restore();}
+ {ctx.save();ctx.font=`bold ${Math.max(9,Math.min(14,sz*.62))}px Arial`;ctx.textAlign="center";ctx.lineWidth=3;ctx.strokeStyle="#062514";ctx.strokeText(info.name.toUpperCase(),p.x,p.y+sz*1.48);ctx.fillStyle="#fff";ctx.fillText(info.name.toUpperCase(),p.x,p.y+sz*1.48);ctx.restore();}
+}
+function drawOfficialsAndCrowd(){
+ // Simple stands and crowd around the pitch perimeter.
+ ctx.save();for(let x=field.x;x<field.x+field.w;x+=23){for(const y of [18,field.y+field.h+20]){ctx.fillStyle=["#f5d76e","#f7f7f7","#d94a4a","#69b7e8"][Math.floor((x/23)%4)];ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}}
+ for(let y=field.y+18;y<field.y+field.h;y+=25){for(const x of [18,field.x+field.w+20]){ctx.fillStyle=["#f5d76e","#f7f7f7","#d94a4a","#69b7e8"][Math.floor((y/25)%4)];ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fill();}}
+ // Referee in black and two assistant referees near the touchlines.
+ const officials=[[W/2+70,H/2+55],[W*.28,field.y+20],[W*.72,field.y+field.h-20]];officials.forEach((o,i)=>{ctx.fillStyle=i===0?"#171717":"#E6B52E";ctx.beginPath();ctx.arc(o[0],o[1],i===0?12:10,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();if(i>0){ctx.strokeStyle="#e33";ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(o[0]+7,o[1]-8);ctx.lineTo(o[0]+18,o[1]-18);ctx.stroke();}});ctx.restore();
+}
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle=(game&&game.pitchTint)||"#16804b";ctx.fillRect(0,0,W,H);for(let i=0;i<10;i++){ctx.fillStyle=(game&&game.pitchTint)?(i%2?game.pitchTint:shadeHex(game.pitchTint,-12)):(i%2?"#137343":"#16804b");ctx.fillRect(field.x+i*field.w/10,field.y,field.w/10,field.h)}
 ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(field.x,field.y,field.w,field.h);ctx.beginPath();ctx.moveTo(W/2,field.y);ctx.lineTo(W/2,field.y+field.h);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,112.5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#fff";ctx.fillRect(field.x-22.5,H/2-105,22.5,210);ctx.fillRect(field.x+field.w,H/2-105,22.5,210);ctx.strokeRect(field.x,H/2-210,180,420);ctx.strokeRect(field.x+field.w-180,H/2-210,180,420);ctx.strokeRect(field.x,H/2-105,75,210);ctx.strokeRect(field.x+field.w-75,H/2-105,75,210);
-if(game){for(let side of ["A","B"])game[side].forEach((p,i)=>{let color=(game.customColors&&game.customColors[side])||clubs[p.club][2];const scale=(side==="A"?(game.teammateSize||1):(game.opponentSize||1));ctx.globalAlpha=performance.now()<(p.invisibleUntil||0)?.22:1;ctx.fillStyle=color;if(side==="A"&&performance.now()<(p.shieldUntil||0)){ctx.shadowColor="#65e8ff";ctx.shadowBlur=18;}if(side==="A"&&game.playerAura){ctx.shadowColor=game.playerAura;ctx.shadowBlur=20;}ctx.beginPath();ctx.arc(p.x,p.y,(p.keeper?13:11)*scale,0,Math.PI*2);ctx.fill();ctx.shadowBlur=0;ctx.globalAlpha=1;ctx.strokeStyle="#fff";ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=["#FFFFFF","#FDE100","#FEBE10"].includes(color)?"#111":"#fff";ctx.font="bold 11px Arial";ctx.textAlign="center";ctx.fillText(i===0?"GK":i,p.x,p.y+4);if(side==="A"&&i===selected){ctx.strokeStyle="#ffd166";ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,18,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.fillText("▼",p.x,p.y-23);if(p.keeper){ctx.fillStyle="#ffd166";ctx.font="bold 12px Arial";ctx.fillText("🧤",p.x,p.y-38)}}});if(game.ballTrail){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=game.ballTrail;for(let k=1;k<=6;k++){ctx.beginPath();ctx.arc(game.ball.x-game.ball.vx*k*1.8,game.ball.y-game.ball.vy*k*1.8,Math.max(2,(game.ball.radius||8)*(1-k*.12)),0,Math.PI*2);ctx.fill()}ctx.restore()}ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.radius||8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.stroke();if(game.weather){ctx.save();ctx.strokeStyle=game.weather.type==="rain"?"#b8e8ff":"#ffffff";ctx.fillStyle="#fff";for(let n=0;n<game.weather.amount;n++){let x=(n*137+performance.now()*.08)%W,y=(n*83+performance.now()*(game.weather.type==="rain"? .35:.08))%H;if(game.weather.type==="rain"){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+12);ctx.stroke()}else{ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,2+(n%3),0,Math.PI*2);ctx.fill()}}ctx.restore()}if(game.particles&&game.particles.length){game.particles=game.particles.filter(z=>z.until>performance.now());game.particles.forEach(z=>{ctx.globalAlpha=Math.max(0,(z.until-performance.now())/z.life);ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,z.size,0,Math.PI*2);ctx.fill();z.x+=z.vx;z.y+=z.vy;z.vy+=.025});ctx.globalAlpha=1}}else{ctx.fillStyle="#fff";ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText("לחץ על המגרש כדי להתחיל!",W/2,H/2)}}
+if(game){drawOfficialsAndCrowd();if(performance.now()<(game.goalScorerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.textBaseline="middle";const scorerText=game.goalScorerName||"GOAL!";ctx.font=`900 ${Math.min(112,Math.max(58,W/(scorerText.length*.62)))}px Arial`;ctx.lineWidth=15;ctx.strokeStyle="#07131dcc";ctx.strokeText(scorerText,W/2,H/2);ctx.fillStyle="#ffe66d";ctx.shadowColor="#ffb703";ctx.shadowBlur=28;ctx.fillText(scorerText,W/2,H/2);ctx.restore();}if(performance.now()<(game.crowdCheerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.font="bold 64px Arial";ctx.lineWidth=9;ctx.strokeStyle="#7a160e";ctx.strokeText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.fillStyle="#fff3a6";ctx.fillText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.restore();}for(let side of ["A","B"])game[side].forEach((p,i)=>{const scale=(side==="A"?(game.teammateSize||1):(game.opponentSize||1));ctx.globalAlpha=performance.now()<(p.invisibleUntil||0)?.22:1;drawShirt(p,side,i,(game.customColors&&game.customColors[side])||clubs[p.club][2],scale);ctx.globalAlpha=1;});if(game.ballTrail){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=game.ballTrail;for(let k=1;k<=6;k++){ctx.beginPath();ctx.arc(game.ball.x-game.ball.vx*k*1.8,game.ball.y-game.ball.vy*k*1.8,Math.max(2,(game.ball.radius||8)*(1-k*.12)),0,Math.PI*2);ctx.fill()}ctx.restore()}ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.radius||8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.stroke();if(game.weather){ctx.save();ctx.strokeStyle=game.weather.type==="rain"?"#b8e8ff":"#ffffff";ctx.fillStyle="#fff";for(let n=0;n<game.weather.amount;n++){let x=(n*137+performance.now()*.08)%W,y=(n*83+performance.now()*(game.weather.type==="rain"? .35:.08))%H;if(game.weather.type==="rain"){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+12);ctx.stroke()}else{ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,2+(n%3),0,Math.PI*2);ctx.fill()}}ctx.restore()}if(game.particles&&game.particles.length){game.particles=game.particles.filter(z=>z.until>performance.now());game.particles.forEach(z=>{ctx.globalAlpha=Math.max(0,(z.until-performance.now())/z.life);ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,z.size,0,Math.PI*2);ctx.fill();z.x+=z.vx;z.y+=z.vy;z.vy+=.025});ctx.globalAlpha=1}}else{ctx.fillStyle="#fff";ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText("לחץ על המגרש כדי להתחיל!",W/2,H/2)}}
 function loop(t){let dt=Math.min(50,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 let zDownAt=0,zHandled=false;
 window.addEventListener("keydown",e=>{
