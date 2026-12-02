@@ -49,13 +49,27 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 <label>רמת קושי<select id="difficulty"><option value="easy">קל 🟢</option><option value="medium" selected>בינוני 🟡</option><option value="hard">קשה 🔴</option><option value="extreme">הכי קשה 🟣</option></select></label>
 <label>משך המשחק<select id="duration"><option value="5">5 דקות</option><option value="10" selected>10 דקות</option><option value="15">15 דקות</option><option value="20">20 דקות</option><option value="25">25 דקות</option><option value="30">30 דקות</option></select></label>
 </div>
-<small>בגרסה זו משחקים נגד בוט. מולטיפלייר בין מכשירים דורש שרת.</small>
+<small>אפשר לשחק לבד נגד הבוט או ליצור חדר אונליין עם חבר באמצעות Firebase.</small>
 </section>
 <section class="panel" id="ovrPreview" style="margin-top:14px">
  <h2>⭐ דירוגי OVR – ההרכבים הפותחים</h2>
  <p class="sub">הדירוג של כל שחקן מופיע כאן לפני תחילת המשחק. 99 הוא הדירוג הגבוה ביותר.</p>
  <div id="ovrPreviewTeams" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"></div>
 </section>
+
+<section class="panel" id="onlinePanel">
+ <h2>🌐 משחק אונליין עם חברים</h2>
+ <p class="hint" id="onlineStatus">צור חדר ושלח לחבר את הקוד או הקישור כדי לשחק אחד נגד השני.</p>
+ <div class="row">
+  <button id="createRoomBtn">➕ יצירת חדר</button>
+  <input id="roomCodeInput" placeholder="קוד חדר להצטרפות" maxlength="8" style="min-width:140px;padding:11px;border-radius:10px;border:0;text-transform:uppercase">
+  <button id="joinRoomBtn" class="secondary">הצטרפות לחדר</button>
+  <button id="leaveRoomBtn" class="danger hidden">יציאה מהחדר</button>
+ </div>
+ <p class="hint" id="roomInvite" style="overflow-wrap:anywhere"></p>
+ <small>אונליין לשני שחקנים: המארח משחק בקבוצה שלו והחבר בקבוצה היריבה. צריך לפתוח את האתר דרך HTTPS.</small>
+</section>
+
 <div class="gamegrid">
 <main>
 <div class="hud"><span id="nameA">קבוצה א׳</span><span class="score"><span id="scoreA">0</span> - <span id="scoreB">0</span></span><span id="nameB">קבוצה ב׳</span></div>
@@ -90,6 +104,9 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 <div class="modal hidden" id="foulModal"><div class="modalbox" style="max-width:560px;text-align:center"><h2 id="foulTitle">🟨 עבירה! בעיטה חופשית</h2><p id="foulDesc">עצור את הריבוע באזור הירוק!</p><div style="position:relative;height:180px;margin:18px auto;max-width:320px;background:linear-gradient(90deg,#d62828 0%,#d62828 18%,#f4a261 18%,#f4a261 36%,#2a9d55 36%,#2a9d55 64%,#f4a261 64%,#f4a261 82%,#d62828 82%,#d62828 100%);border:4px solid #fff;border-radius:14px;overflow:hidden"><div id="foulMarker" style="position:absolute;left:0%;top:50%;width:28px;height:28px;background:#fff;border:3px solid #15232c;border-radius:5px;transform:translate(-50%,-50%) rotate(0deg);box-shadow:0 0 9px #000"></div></div><div style="display:flex;justify-content:space-between;font-weight:bold"><span style="color:#ff4b4b">אדום – חלש</span><span style="color:#20d66b">ירוק – מצטיין</span><span style="color:#ff4b4b">אדום – חלש</span></div><button id="stopFoulMeter" style="width:100%;margin-top:18px;font-size:20px">🛑 עצור את הריבוע!</button></div></div>
 </div>
 <div class="modal hidden" id="endModal"><div class="modalbox"><h2 id="endTitle">המשחק הסתיים!</h2><p id="endText"></p><div id="endChoices" class="actions"></div><button id="again">משחק חדש</button></div></div>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const clubs=[
 ["ברצלונה","BAR","#A50044","#004D98"],["ריאל מדריד","RMA","#FEBE10","#1D2951"],["באיירן מינכן","FCB","#DC052D","#0066B2"],["פריז סן ז׳רמן","PSG","#004170","#DA291C"],["יובנטוס","JUV","#111111","#FFFFFF"],["אינטר מילאן","INT","#010E80","#111111"],["AC מילאן","MIL","#FB090B","#111111"],["מנצ׳סטר סיטי","MCI","#6CABDD","#1C2C5B"],["מנצ׳סטר יונייטד","MUN","#DA291C","#FBE122"],["צ׳לסי","CHE","#034694","#FFFFFF"],["טוטנהאם","TOT","#132257","#FFFFFF"],["דורטמונד","BVB","#FDE100","#111111"],["רומא","ROM","#8E1F2F","#F2A900"],["ליברפול","LIV","#C8102E","#00B2A9"],["אתלטיקו מדריד","ATM","#CB3524","#272E61"],["ריאל בטיס","BET","#00954C","#FFFFFF"],["אספניול","ESP","#005DAA","#FFFFFF"],["ארסנל","ARS","#EF0107","#063672"],["ויאריאל","VIL","#FFE114","#005187"],["ולנסיה","VAL","#FF7900","#111111"],["ברייטון","BHA","#0057B8","#FFFFFF"],["קלן","KOE","#FFFFFF","#ED1C24"],["אינטר מיאמי","MIA","#F7B5CD","#111111"]];
@@ -129,7 +146,7 @@ function formation(club=0){
 function makeTeam(side,club){return formation(club).map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,ovr:playerOVRValue(club,i),stamina:1}})}
 function start(){let a=+$("#teamA").value,b=+$("#teamB").value;if(a===b){b=(b+1)%clubs.length;$("#teamB").value=b}
 game={A:makeTeam("A",a),B:makeTeam("B",b),ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,radius:8,lockedUntil:0,lastTouchSide:"A",isShot:false},enemyFrozenUntil:0,enemySlowUntil:0,enemySlowMultiplier:.22,enemyKeeperAwayUntil:0,userKeeperAwayUntil:0,userBoostUntil:0,userBoostMultiplier:2.5,ballMagnetUntil:0,ballMagnetStrength:0,shotBoost:1,scores:[0,0],minutes:+$("#duration").value,elapsed:0,playing:true,paused:0,goalFlash:0,diff:difficulty[$("#difficulty").value],kickoffSide:"A",botWait:0,botPlan:"build",keeperCaught:false,phase:"regular",extraElapsed:0,penaltyA:0,penaltyB:0,penaltyRound:0,teammateSpeed:1,opponentWobble:0,opponentSize:1,teammateSize:1,playerAura:null,ballTrail:null,ballCurve:0,ballGravity:0,ballBounce:.45,shotBoost:1,passBoost:1,timeScale:1,pitchTint:null,weather:null,customColors:null,particles:[],weatherSeed:0,foulMeterTimer:null,foulMeterStart:0,foulMeterPosition:0,foulMeterDirection:1,foulType:null,foulSpot:null};
-selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A")}
+selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
 function reset(){game=null;$("#endModal").classList.add("hidden");$("#setup").classList.remove("hidden");$("#status").textContent="בחר משחק כדי להתחיל";$("#clock").textContent="00:00";draw()}
 function nearest(team,x,y,skipKeeper=false){let best=-1,d=Infinity;team.forEach((p,i)=>{if(skipKeeper&&p.keeper)return;let q=(p.x-x)**2+(p.y-y)**2;if(q<d){d=q;best=i}});return best}
 function controlled(){return game.A[selected]}
@@ -213,7 +230,7 @@ function goal(scoring){
  $("#status").textContent="⚽ גול!";kickoff(scoring==="A"?"B":"A");game.paused=2.2;game.botWait=game.diff.wait/1000+1.2;
  $("#status").textContent=`⚽ גווווול! הקהל בטירוף! ${scoring==="A"?"גול לקבוצה שלך":"גול ליריבה"}!`;
 }
-function moveToward(p,x,y,speed,step){speed*=playerOVRFactor(p);let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;let n=Math.min(d,speed*step);p.x+=dx/d*n;p.y+=dy/d*n;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y))}
+function moveToward(p,x,y,speed,step){let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;let n=Math.min(d,speed*step);p.x+=dx/d*n;p.y+=dy/d*n;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y))}
 function nearestIndex(team,x,y,skipKeeper=false){let best=skipKeeper?1:0,dist=Infinity;team.forEach((q,i)=>{if(skipKeeper&&q.keeper)return;const d=(q.x-x)**2+(q.y-y)**2;if(d<dist){dist=d;best=i}});return best}
 function hideCrossMeter(){$("#crossMeter").classList.add("hidden");if(game)game.crossMeterActive=false}
 function beginRestart(type,side,x,y){
@@ -300,7 +317,7 @@ function update(dt){if(!game||!game.playing)return;let step=dt/16.67*(game.timeS
 if(game.crossMeterActive){game.crossElapsed=(game.crossElapsed||0)+dt;if(game.crossElapsed>=85){game.crossElapsed=0;game.crossMarker=Math.random();}$("#crossMarker").style.left=(game.crossMarker*100)+"%";}
 let nowFx=performance.now();if(game.ballCurveUntil&&nowFx>game.ballCurveUntil)game.ballCurve=0;if(game.ballGravityUntil&&nowFx>game.ballGravityUntil)game.ballGravity=0;if(game.teammateSpeedUntil&&nowFx>game.teammateSpeedUntil)game.teammateSpeed=1;if(game.opponentWobbleUntil&&nowFx>game.opponentWobbleUntil)game.opponentWobble=0;if(game.timeScaleUntil&&nowFx>game.timeScaleUntil)game.timeScale=1;let p=controlled(),dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0),len=Math.hypot(dx,dy)||1;
 // כל שחקן, כולל השוער, ניתן לשליטה כשהוא נבחר.
-const boostNow=performance.now()<game.userBoostUntil?(game.userBoostMultiplier||2.5):1;const moveSpeed=(keys.KeyC?10.5:3.5)*boostNow*playerOVRFactor(p);
+const boostNow=performance.now()<game.userBoostUntil?(game.userBoostMultiplier||2.5):1;const moveSpeed=(keys.KeyC?10.5:3.5)*boostNow;
 p.x+=dx/len*moveSpeed*step;p.y+=dy/len*moveSpeed*step;
 p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));
 if(game.restartType==="goalKick"&&game.restartSide==="A")p.x=Math.min(p.x,W/2-10);
@@ -311,8 +328,8 @@ if(b.owner.side==="B"){game.botWait=Math.max(0,game.botWait-dt/1000);let attackG
 if(defender&&distance(defender,owner)<25){b.owner=null;b.lastTouchSide="A";b.vx=-2.5;b.vy=(Math.random()-.5)*2;game.botPlan="under pressure"}
 else if(game.botWait<=0){let inShootingRange=owner.x<field.x+field.w*.28&&Math.abs(owner.y-H/2)<170;
 if(game.restartType==="corner"){launchCornerCross("B",.68);game.botWait=1.1;}
-else if(inShootingRange){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0*playerOVRFactor(owner);b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
-else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5*playerOVRFactor(owner);b.vy=vy/l*5.5*playerOVRFactor(owner);game.botPlan="pass";game.botWait=1.2}}
+else if(inShootingRange){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0;b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
+else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5;b.vy=vy/l*5.5;game.botPlan="pass";game.botWait=1.2}}
 else {game.botPlan="build";game.botWait=.7;}}}}
 else {b.x+=b.vx*step;b.y+=b.vy*step;b.vx*=.989;b.vy*=.989;b.vy+=(game.ballGravity||0)*step;b.vx+=-(game.ballCurve||0)*b.vy*.012*step;if(performance.now()<(game.ballMagnetUntil||0)){const target=controlled(),dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy)||1,m=game.ballMagnetStrength||.1;b.vx+=dx/d*m*step;b.vy+=dy/d*m*step;}// Slightly encourage loose balls near the touchlines/end lines to run out more often,
 // creating more corners, throw-ins and goal kicks without forcing a restart.
@@ -358,7 +375,7 @@ if(b.crossing&&b.crossSide==="A"){
 // Opponents do not chase while a shot is arriving at the keeper, or while the keeper holds it.
 const shotIncomingToKeeper= !b.owner && b.isShot && b.vx<0 && Math.abs(b.y-H/2)<172 && b.x>field.x+20;
 const keeperCalm=shotIncomingToKeeper;
-game.B.forEach((q,i)=>{if(q.keeper||q.sentOff)return;let tx=q.homeX+(b.x-W/2)*.12,ty=q.homeY+(b.y-q.homeY)*.12;
+game.B.forEach((q,i)=>{if(q.keeper||q.sentOff)return;if(online.role==="host"&&online.guestConnected&&i===Math.max(0,Math.min(10,Number(online.remote?.selected)||0)))return;let tx=q.homeX+(b.x-W/2)*.12,ty=q.homeY+(b.y-q.homeY)*.12;
 if(!b.owner&&!keeperCalm&&i===nearest(game.B,b.x,b.y,true)){tx=b.x;ty=b.y}
 if(b.owner?.side==="B"){let carrier=game.B[b.owner.index];if(i===b.owner.index){tx=Math.max(field.x+field.w*.18,carrier.x-60);ty=carrier.y}else if(i>=8){tx=field.x+field.w*.32;ty=H/2+(i-9)*85}else if(i>=5){tx=field.x+field.w*.55;ty=H/2+(i-6)*100}else{tx=field.x+field.w*.72;ty=q.homeY}}
 if(b.owner?.side==="A"&&!keeperCalm&&i===nearest(game.B,b.x,b.y,true)){tx=b.x;ty=b.y}
@@ -725,10 +742,7 @@ const lineups={
 29:[[1,'Manuel Neuer'],[2,'Joshua Kimmich'],[4,'Jonathan Tah'],[15,'Nico Schlotterbeck'],[18,'Maximilian Mittelstädt'],[6,'Aleksandar Pavlović'],[8,'Florian Wirtz'],[10,'Jamal Musiala'],[7,'Kai Havertz'],[9,'Niclas Füllkrug'],[11,'Serge Gnabry']],
 30:[[1,'Daniel Peretz'],[2,'Eli Dasa'],[5,'Raz Shlomo'],[4,'Stav Lemkin'],[3,'Roy Revivo'],[6,'Neta Lavi'],[8,'Dor Peretz'],[10,'Oscar Gloukh'],[7,'Manor Solomon'],[9,'Tai Baribo'],[11,'Anan Khalaili']],
 31:[[1,'Gianluigi Donnarumma'],[2,'Giovanni Di Lorenzo'],[5,'Alessandro Bastoni'],[3,'Federico Dimarco'],[4,'Riccardo Calafiori'],[8,'Sandro Tonali'],[18,'Nicolò Barella'],[6,'Davide Frattesi'],[10,'Federico Chiesa'],[9,'Mateo Retegui'],[11,'Moise Kean']]
-
 };
-// Individual ratings (1-99). Ratings are informed by current 2026/27 form/rankings
-// and squad quality, with additional judgement for players not covered by public lists.
 const playerOVR={
 "Lamine Yamal":96,"Erling Haaland":95,"Kylian Mbappé":95,"Jude Bellingham":94,
 "Vinícius Júnior":94,"Harry Kane":94,"Michael Olise":93,"Pedri":93,"Raphinha":93,
@@ -1000,8 +1014,8 @@ function playerOVRFactor(p){
  const team=.80+(teamOVR(p.club)/99)*.20;
  return individual*team;
 }
+
 function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
- function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
 function drawShirt(p,side,i,color,scale){
  const info=playerInfo(p,i),keeper=!!p.keeper,sz=(keeper?17:14)*scale;
  ctx.save();ctx.translate(p.x,p.y);
@@ -1031,11 +1045,52 @@ function drawOfficialsAndCrowd(){
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle=(game&&game.pitchTint)||"#16804b";ctx.fillRect(0,0,W,H);for(let i=0;i<10;i++){ctx.fillStyle=(game&&game.pitchTint)?(i%2?game.pitchTint:shadeHex(game.pitchTint,-12)):(i%2?"#137343":"#16804b");ctx.fillRect(field.x+i*field.w/10,field.y,field.w/10,field.h)}
 ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(field.x,field.y,field.w,field.h);ctx.beginPath();ctx.moveTo(W/2,field.y);ctx.lineTo(W/2,field.y+field.h);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,112.5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#fff";ctx.fillRect(field.x-22.5,H/2-105,22.5,210);ctx.fillRect(field.x+field.w,H/2-105,22.5,210);ctx.strokeRect(field.x,H/2-210,180,420);ctx.strokeRect(field.x+field.w-180,H/2-210,180,420);ctx.strokeRect(field.x,H/2-105,75,210);ctx.strokeRect(field.x+field.w-75,H/2-105,75,210);
 if(game){drawOfficialsAndCrowd();if(performance.now()<(game.goalScorerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.textBaseline="middle";const scorerText=game.goalScorerName||"GOAL!";ctx.font=`900 ${Math.min(112,Math.max(58,W/(scorerText.length*.62)))}px Arial`;ctx.lineWidth=15;ctx.strokeStyle="#07131dcc";ctx.strokeText(scorerText,W/2,H/2);ctx.fillStyle="#ffe66d";ctx.shadowColor="#ffb703";ctx.shadowBlur=28;ctx.fillText(scorerText,W/2,H/2);ctx.restore();}if(performance.now()<(game.crowdCheerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.font="bold 64px Arial";ctx.lineWidth=9;ctx.strokeStyle="#7a160e";ctx.strokeText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.fillStyle="#fff3a6";ctx.fillText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.restore();}for(let side of ["A","B"])game[side].forEach((p,i)=>{if(p.sentOff)return;const scale=(side==="A"?(game.teammateSize||1):(game.opponentSize||1));ctx.globalAlpha=performance.now()<(p.invisibleUntil||0)?.22:1;drawShirt(p,side,i,(game.customColors&&game.customColors[side])||clubs[p.club][2],scale);ctx.globalAlpha=1;});if(game.ballTrail){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=game.ballTrail;for(let k=1;k<=6;k++){ctx.beginPath();ctx.arc(game.ball.x-game.ball.vx*k*1.8,game.ball.y-game.ball.vy*k*1.8,Math.max(2,(game.ball.radius||8)*(1-k*.12)),0,Math.PI*2);ctx.fill()}ctx.restore()}ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.radius||8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.stroke();if(game.weather){ctx.save();ctx.strokeStyle=game.weather.type==="rain"?"#b8e8ff":"#ffffff";ctx.fillStyle="#fff";for(let n=0;n<game.weather.amount;n++){let x=(n*137+performance.now()*.08)%W,y=(n*83+performance.now()*(game.weather.type==="rain"? .35:.08))%H;if(game.weather.type==="rain"){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+12);ctx.stroke()}else{ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,2+(n%3),0,Math.PI*2);ctx.fill()}}ctx.restore()}if(game.particles&&game.particles.length){game.particles=game.particles.filter(z=>z.until>performance.now());game.particles.forEach(z=>{ctx.globalAlpha=Math.max(0,(z.until-performance.now())/z.life);ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,z.size,0,Math.PI*2);ctx.fill();z.x+=z.vx;z.y+=z.vy;z.vy+=.025});ctx.globalAlpha=1}}else{ctx.fillStyle="#fff";ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText("לחץ על המגרש כדי להתחיל!",W/2,H/2)}}
-function loop(t){let dt=Math.min(50,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+function loop(t){let dt=Math.min(50,t-last||16);last=t;
+ if(online.role!=="guest")update(dt);
+ if(online.role==="host"){applyGuestControl(dt);publishOnlineState();}
+ if(online.role==="guest"&&game)guestSendInput();
+ draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
+// Firebase multiplayer: host simulates the full match; guest sends controls and receives game snapshots.
+const firebaseConfig={apiKey:"AIzaSyA1yWNIH6fnFAe3ftz6oK8GpqV2k34Ea4U",authDomain:"by-soccer.firebaseapp.com",databaseURL:"https://by-soccer-default-rtdb.firebaseio.com",projectId:"by-soccer",storageBucket:"by-soccer.firebasestorage.app",messagingSenderId:"942864618831",appId:"1:942864618831:web:98814455225cbf2faae13a",measurementId:"G-LQZ5GBCNJF"};
+let online={role:null,uid:null,roomId:null,roomRef:null,stateRef:null,playersRef:null,inputsRef:null,guestUid:null,guestConnected:false,remote:{keys:{},selected:9,action:null},lastPublish:0,lastAction:0,stateHandler:null,playersHandler:null,inputHandler:null,inputRef:null,lastGuestSend:0};
+function onlineMessage(t){const e=$("#onlineStatus");if(e)e.textContent=t;}
+function roomCode(){return Math.random().toString(36).slice(2,7).toUpperCase();}
+async function onlineDB(){if(!window.firebase)throw Error("Firebase לא נטען. בדוק חיבור לאינטרנט.");if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();online.uid=firebase.auth().currentUser.uid;return firebase.database();}
+function setOnlineControls(active){$("#leaveRoomBtn").classList.toggle("hidden",!active);$("#createRoomBtn").disabled=active;$("#joinRoomBtn").disabled=active;$("#roomCodeInput").disabled=active;}
+async function createOnlineRoom(){try{const db=await onlineDB(),code=roomCode();online.role="host";online.roomId=code;online.roomRef=db.ref("rooms/"+code);online.stateRef=online.roomRef.child("state");online.playersRef=online.roomRef.child("players");online.inputsRef=online.roomRef.child("inputs");await online.roomRef.set({hostId:online.uid,createdAt:firebase.database.ServerValue.TIMESTAMP,players:{[online.uid]:{role:"host"}},inputs:{},state:{status:"waiting"}});online.playersHandler=online.playersRef.on("value",ss=>{const ps=ss.val()||{};const g=Object.entries(ps).find(([id,v])=>id!==online.uid&&v&&v.role==="guest");online.guestUid=g?g[0]:null;online.guestConnected=!!g;if(online.inputHandler&&online.inputRef)online.inputRef.off("value",online.inputHandler);online.inputHandler=null;online.inputRef=null;if(online.guestUid){online.inputRef=online.inputsRef.child(online.guestUid);online.inputHandler=ss2=>{online.remote=ss2.val()||{keys:{},selected:9};};online.inputRef.on("value",online.inputHandler);}onlineMessage(`החדר ${code} מוכן · ${online.guestConnected?"2/2 שחקנים":"ממתין לחבר"} · אתה המארח`);});$("#roomCodeInput").value=code;const u=new URL(location.href);u.searchParams.set("room",code);$("#roomInvite").textContent="קישור להזמנה: "+u.href;setOnlineControls(true);onlineMessage(`החדר ${code} נוצר! לחץ על המגרש כדי להתחיל ושלח לחבר את הקישור.`);}catch(e){console.error(e);onlineMessage("יצירת החדר נכשלה: "+(e.message||e));online.role=null;}}
+async function joinOnlineRoom(codeArg){try{const code=(codeArg||$("#roomCodeInput").value||new URL(location.href).searchParams.get("room")||"").trim().toUpperCase();if(!code){onlineMessage("כתוב קוד חדר או פתח קישור הזמנה.");return;}const db=await onlineDB(),ref=db.ref("rooms/"+code),ss=await ref.get();if(!ss.exists()){onlineMessage("החדר לא נמצא. בדוק את הקוד.");return;}const room=ss.val()||{};if(room.players&&Object.values(room.players).some(v=>v&&v.role==="guest")){onlineMessage("החדר כבר מלא.");return;}online.role="guest";online.roomId=code;online.roomRef=ref;online.stateRef=ref.child("state");online.playersRef=ref.child("players");online.inputsRef=ref.child("inputs");await online.playersRef.child(online.uid).set({role:"guest"});online.stateHandler=online.stateRef.on("value",snap=>{const v=snap.val();if(v&&v.status==="playing"&&v.game)applyOnlineGame(v);});$("#roomCodeInput").value=code;$("#roomInvite").textContent="מחובר לחדר "+code;setOnlineControls(true);onlineMessage("הצטרפת לחדר! ממתין שהמארח יתחיל.");}catch(e){console.error(e);onlineMessage("ההצטרפות נכשלה: "+(e.message||e));online.role=null;}}
+function publishOnlineState(force=false){if(online.role!=="host"||!online.stateRef||!game)return;const now=performance.now();if(!force&&now-online.lastPublish<180)return;online.lastPublish=now;try{online.stateRef.set({status:"playing",game:JSON.parse(JSON.stringify(game)),selected,teamA:+$("#teamA").value,teamB:+$("#teamB").value,clock:$("#clock").textContent,scoreA:$("#scoreA").textContent,scoreB:$("#scoreB").textContent,nameA:$("#nameA").textContent,nameB:$("#nameB").textContent,matchInfo:$("#matchInfo").textContent}).catch(e=>onlineMessage("שגיאת סנכרון: "+e.message));}catch(e){console.warn(e);}}
+function applyOnlineGame(v){if(online.role!=="guest")return;if(!game){$("#teamA").value=String(v.teamB);$("#teamB").value=String(v.teamA);start();}game=v.game;$("#nameA").textContent=v.nameB||"קבוצה א׳";$("#nameB").textContent=v.nameA||"קבוצה ב׳";$("#scoreA").textContent=v.scoreB??0;$("#scoreB").textContent=v.scoreA??0;$("#clock").textContent=v.clock||"00:00";$("#matchInfo").textContent=v.matchInfo||"משחק אונליין";$("#status").textContent="משחק אונליין – אתה הקבוצה היריבה";$("#setup").classList.add("hidden");}
+function guestSendInput(action=null){if(online.role!=="guest"||!online.inputsRef||!online.uid)return;const now=Date.now();if(!action&&now-online.lastGuestSend<100)return;online.lastGuestSend=now;const payload={keys:{ArrowUp:!!keys.ArrowUp,ArrowDown:!!keys.ArrowDown,ArrowLeft:!!keys.ArrowLeft,ArrowRight:!!keys.ArrowRight,KeyW:!!keys.KeyW,KeyA:!!keys.KeyA,KeyS:!!keys.KeyS,KeyD:!!keys.KeyD,KeyC:!!keys.KeyC},selected,at:Date.now()};if(action)payload.action={...action,id:Date.now()+Math.random()};online.inputsRef.child(online.uid).set(payload).catch(e=>onlineMessage("שגיאת שליחת פקודה: "+e.message));}
+function applyGuestControl(dt){
+ if(online.role!=="host"||!online.inputsRef||!online.guestConnected||!game)return;
+ const r=online.remote||{},k=r.keys||{},idx=Math.max(0,Math.min(10,Number(r.selected)||0)),p=game.B[idx];
+ if(p&&!p.sentOff){let dx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),dy=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0),len=Math.hypot(dx,dy)||1,step=dt/16.67;p.x+=dx/len*(k.KeyC?10.5:3.5)*step;p.y+=dy/len*(k.KeyC?10.5:3.5)*step;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y));}
+ const a=r.action;if(!a||!a.id||a.id===online.lastAction)return;online.lastAction=a.id;
+ const owner=game.ball.owner,owns=owner&&owner.side==="B"&&owner.index===idx;
+ if(a.type==="shoot"&&owns){const b=game.ball;b.owner=null;b.lastTouchSide="B";b.lastTouchIndex=idx;b.isShot=true;b.vx=-8.3;b.vy=(H/2-b.y)*.025;}
+ if((a.type==="pass"||a.type==="through")&&owns){const b=game.ball,aimX=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),aimY=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0);let ax=aimX,ay=aimY;if(!ax&&!ay)ax=-1;const al=Math.hypot(ax,ay)||1;ax/=al;ay/=al;const target=game.B.filter((q,i)=>i!==idx&&!q.keeper&&!q.sentOff).map(q=>({q,d:Math.hypot(q.x-p.x,q.y-p.y),dot:((q.x-p.x)*ax+(q.y-p.y)*ay)/(Math.hypot(q.x-p.x,q.y-p.y)||1)})).filter(v=>v.d>30&&v.dot>.05).sort((u,v)=>v.dot-u.dot)[0];let dx=target?target.q.x-p.x+ax*(a.type==="through"?Math.min(115,Math.max(55,target.d*.32)):0):ax*120,dy=target?target.q.y-p.y+ay*(a.type==="through"?Math.min(115,Math.max(55,target.d*.32)):0):ay*120,l=Math.hypot(dx,dy)||1;b.owner=null;b.lastTouchSide="B";b.lastTouchIndex=idx;b.isShot=false;b.vx=dx/l*(a.type==="through"?7.1:5.3);b.vy=dy/l*(a.type==="through"?7.1:5.3);}
+ if(a.type==="tackle"||a.type==="slide"){if(owner&&owner.side==="A"){const carrier=game.A[owner.index];if(distance(p,carrier)<(a.type==="slide"?65:42))giveOwner("B",idx);}else if(!owner&&distance(p,game.ball)<(a.type==="slide"?70:45))giveOwner("B",idx);}
+ if(a.type==="cross"&&owns){const b=game.ball,targetX=field.x+125,targetY=H/2+(p.y<H/2?-105:105),dx=targetX-b.x,dy=targetY-b.y,l=Math.hypot(dx,dy)||1;b.owner=null;b.crossing=true;b.crossSide="B";b.crossQuality=.72;b.isShot=false;b.lastTouchSide="B";b.lastTouchIndex=idx;b.vx=dx/l*8.2;b.vy=dy/l*8.2;game.crossTarget={x:targetX,y:targetY};game.B.forEach((q,i)=>{if(i!==0&&i!==idx&&!q.sentOff){q.crossRunUntil=performance.now()+2400;q.crossRunX=targetX+45+(i%3)*32;q.crossRunY=H/2+(i%2?1:-1)*(35+Math.floor(i/3)*28);}});}
+ if(a.type==="header"&&game.ball.crossing&&game.ball.crossSide==="B"){headerBall();}
+ if(a.type==="keeperCatch"&&idx===0&&owner?.side==="B")giveOwner("B",0);
+}
+function leaveOnlineRoom(){try{if(online.role==="guest"&&online.playersRef&&online.uid)online.playersRef.child(online.uid).remove();if(online.role==="host"&&online.roomRef)online.roomRef.remove();if(online.stateRef&&online.stateHandler)online.stateRef.off("value",online.stateHandler);if(online.playersRef&&online.playersHandler)online.playersRef.off("value",online.playersHandler);if(online.inputRef&&online.inputHandler)online.inputRef.off("value",online.inputHandler);}catch(e){console.warn(e);}online={role:null,uid:online.uid};$("#roomInvite").textContent="";setOnlineControls(false);onlineMessage("יצאת מהחדר.");reset();}
+$("#createRoomBtn").onclick=createOnlineRoom;$("#joinRoomBtn").onclick=()=>joinOnlineRoom();$("#leaveRoomBtn").onclick=leaveOnlineRoom;setOnlineControls(false);
+const invitedRoom=new URL(location.href).searchParams.get("room");if(invitedRoom){$("#roomCodeInput").value=invitedRoom;setTimeout(()=>joinOnlineRoom(invitedRoom),500);}
+
 let zDownAt=0,zHandled=false;
 window.addEventListener("keydown",e=>{
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft"].includes(e.code))e.preventDefault();
- keys[e.code]=true;if(e.repeat)return;
+ keys[e.code]=true;
+ if(online.role==="guest"){
+  if(e.repeat){guestSendInput();return;}
+  if(e.code==="KeyX"){switchPlayer();guestSendInput();return;}
+  const actions={ShiftLeft:"shoot",KeyB:"tackle",KeyG:"slide",KeyQ:"cross",KeyR:"header"};
+  if(actions[e.code]){guestSendInput({type:actions[e.code]});return;}
+  guestSendInput();if(e.code==="KeyZ"){zDownAt=performance.now();}return;
+ }
+ if(e.repeat)return;
  if(e.code==="KeyZ"){zDownAt=performance.now();zHandled=false}
  if(e.code==="ShiftLeft")kick(false);
  if(e.code==="KeyX")switchPlayer();
@@ -1046,17 +1101,25 @@ window.addEventListener("keydown",e=>{
 });
 window.addEventListener("keyup",e=>{
  keys[e.code]=false;
+ if(online.role==="guest"){
+  if(e.code==="KeyZ"&&zDownAt){const held=performance.now()-zDownAt;guestSendInput({type:held>=380?"through":"pass"});zDownAt=0;}else guestSendInput();return;
+ }
  if(e.code==="KeyZ"&&zDownAt){let held=performance.now()-zDownAt;kick(true,held>=380);zDownAt=0;zHandled=true}
 });
 document.querySelectorAll("[data-key]").forEach(btn=>{
  let code=btn.dataset.key,pressAt=0;
  btn.addEventListener("pointerdown",e=>{e.preventDefault();keys[code]=true;pressAt=performance.now();
+   if(online.role==="guest"){
+    if(code==="KeyX"){switchPlayer();guestSendInput();return;}
+    const actions={ShiftLeft:"shoot",KeyB:"tackle",KeyG:"slide",KeyQ:"cross",KeyR:"header"};
+    if(actions[code])guestSendInput({type:actions[code]});else guestSendInput();return;
+   }
    if(code==="ShiftLeft")kick(false);if(code==="KeyX")switchPlayer();if(code==="KeyB")tackle(false);if(code==="KeyG")tackle(true);if(code==="KeyQ"){if(game?.crossMeterActive)stopCrossMeter();else launchOpenPlayCross()}if(code==="KeyR"){if(!headerBall())startHeaderRun()}
  });
- const release=()=>{keys[code]=false;if(code==="KeyZ"&&pressAt){kick(true,performance.now()-pressAt>=380);pressAt=0}};
+ const release=()=>{keys[code]=false;if(online.role==="guest"){if(code==="KeyZ"&&pressAt){guestSendInput({type:performance.now()-pressAt>=380?"through":"pass"});pressAt=0;}else guestSendInput();return;}if(code==="KeyZ"&&pressAt){kick(true,performance.now()-pressAt>=380);pressAt=0}};
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,release))
 });
-$("#field").style.cursor="pointer";$("#field").onclick=()=>{if(!game)start()};$("#reset").onclick=reset;$("#again").onclick=()=>{$("#endModal").classList.add("hidden");reset()};$("#rulesBtn").onclick=()=>$("#rulesModal").classList.remove("hidden");$("#continue").onclick=()=>$("#rulesModal").classList.add("hidden");
+$("#field").style.cursor="pointer";$("#field").onclick=()=>{if(!game){if(online.role==="guest"){onlineMessage("המארח יתחיל את המשחק.");return;}start();}};$("#reset").onclick=reset;$("#again").onclick=()=>{$("#endModal").classList.add("hidden");reset()};$("#rulesBtn").onclick=()=>$("#rulesModal").classList.remove("hidden");$("#continue").onclick=()=>$("#rulesModal").classList.add("hidden");
 
 
 </script>
