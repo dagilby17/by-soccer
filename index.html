@@ -51,20 +51,11 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 </div>
 <small>בגרסה זו משחקים נגד בוט. מולטיפלייר בין מכשירים דורש שרת.</small>
 </section>
-
-<section class="panel" id="onlinePanel">
- <h2>🌐 משחק אונליין עם חברים</h2>
- <p class="hint" id="onlineStatus">צור חדר ושלח לחבר את הקוד או הקישור כדי לשחק אחד נגד השני.</p>
- <div class="row">
-  <button id="createRoomBtn">➕ יצירת חדר</button>
-  <input id="roomCodeInput" placeholder="קוד חדר להצטרפות" maxlength="8" style="min-width:140px;padding:11px;border-radius:10px;border:0;text-transform:uppercase">
-  <button id="joinRoomBtn" class="secondary">הצטרפות לחדר</button>
-  <button id="leaveRoomBtn" class="danger hidden">יציאה מהחדר</button>
- </div>
- <p class="hint" id="roomInvite" style="overflow-wrap:anywhere"></p>
- <small>אונליין לשני שחקנים: המארח משחק בקבוצה שלו והחבר בקבוצה היריבה. צריך לפתוח את האתר דרך HTTPS.</small>
+<section class="panel" id="ovrPreview" style="margin-top:14px">
+ <h2>⭐ דירוגי OVR – ההרכבים הפותחים</h2>
+ <p class="sub">הדירוג של כל שחקן מופיע כאן לפני תחילת המשחק. 99 הוא הדירוג הגבוה ביותר.</p>
+ <div id="ovrPreviewTeams" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"></div>
 </section>
-
 <div class="gamegrid">
 <main>
 <div class="hud"><span id="nameA">קבוצה א׳</span><span class="score"><span id="scoreA">0</span> - <span id="scoreB">0</span></span><span id="nameB">קבוצה ב׳</span></div>
@@ -99,9 +90,6 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
 <div class="modal hidden" id="foulModal"><div class="modalbox" style="max-width:560px;text-align:center"><h2 id="foulTitle">🟨 עבירה! בעיטה חופשית</h2><p id="foulDesc">עצור את הריבוע באזור הירוק!</p><div style="position:relative;height:180px;margin:18px auto;max-width:320px;background:linear-gradient(90deg,#d62828 0%,#d62828 18%,#f4a261 18%,#f4a261 36%,#2a9d55 36%,#2a9d55 64%,#f4a261 64%,#f4a261 82%,#d62828 82%,#d62828 100%);border:4px solid #fff;border-radius:14px;overflow:hidden"><div id="foulMarker" style="position:absolute;left:0%;top:50%;width:28px;height:28px;background:#fff;border:3px solid #15232c;border-radius:5px;transform:translate(-50%,-50%) rotate(0deg);box-shadow:0 0 9px #000"></div></div><div style="display:flex;justify-content:space-between;font-weight:bold"><span style="color:#ff4b4b">אדום – חלש</span><span style="color:#20d66b">ירוק – מצטיין</span><span style="color:#ff4b4b">אדום – חלש</span></div><button id="stopFoulMeter" style="width:100%;margin-top:18px;font-size:20px">🛑 עצור את הריבוע!</button></div></div>
 </div>
 <div class="modal hidden" id="endModal"><div class="modalbox"><h2 id="endTitle">המשחק הסתיים!</h2><p id="endText"></p><div id="endChoices" class="actions"></div><button id="again">משחק חדש</button></div></div>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 <script>
 const clubs=[
 ["ברצלונה","BAR","#A50044","#004D98"],["ריאל מדריד","RMA","#FEBE10","#1D2951"],["באיירן מינכן","FCB","#DC052D","#0066B2"],["פריז סן ז׳רמן","PSG","#004170","#DA291C"],["יובנטוס","JUV","#111111","#FFFFFF"],["אינטר מילאן","INT","#010E80","#111111"],["AC מילאן","MIL","#FB090B","#111111"],["מנצ׳סטר סיטי","MCI","#6CABDD","#1C2C5B"],["מנצ׳סטר יונייטד","MUN","#DA291C","#FBE122"],["צ׳לסי","CHE","#034694","#FFFFFF"],["טוטנהאם","TOT","#132257","#FFFFFF"],["דורטמונד","BVB","#FDE100","#111111"],["רומא","ROM","#8E1F2F","#F2A900"],["ליברפול","LIV","#C8102E","#00B2A9"],["אתלטיקו מדריד","ATM","#CB3524","#272E61"],["ריאל בטיס","BET","#00954C","#FFFFFF"],["אספניול","ESP","#005DAA","#FFFFFF"],["ארסנל","ARS","#EF0107","#063672"],["ויאריאל","VIL","#FFE114","#005187"],["ולנסיה","VAL","#FF7900","#111111"],["ברייטון","BHA","#0057B8","#FFFFFF"],["קלן","KOE","#FFFFFF","#ED1C24"],["אינטר מיאמי","MIA","#F7B5CD","#111111"]];
@@ -138,10 +126,10 @@ function formation(club=0){
  const f442=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.48,.15],[.48,.38],[.48,.62],[.48,.85],[.75,.35],[.75,.65]];
  return [f433,f4231,f433,f4231,f442,f352,f433,f4231,f4231,f433,f433,f4231,f352,f433,f352,f433,f442,f433,f433,f442,f433,f442,f433,f433,f433,f4231,f433,f4231,f433,f4231,f442,f433][club]||f433;
 }
-function makeTeam(side,club){return formation(club).map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,stamina:1}})}
+function makeTeam(side,club){return formation(club).map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,ovr:playerOVRValue(club,i),stamina:1}})}
 function start(){let a=+$("#teamA").value,b=+$("#teamB").value;if(a===b){b=(b+1)%clubs.length;$("#teamB").value=b}
 game={A:makeTeam("A",a),B:makeTeam("B",b),ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,radius:8,lockedUntil:0,lastTouchSide:"A",isShot:false},enemyFrozenUntil:0,enemySlowUntil:0,enemySlowMultiplier:.22,enemyKeeperAwayUntil:0,userKeeperAwayUntil:0,userBoostUntil:0,userBoostMultiplier:2.5,ballMagnetUntil:0,ballMagnetStrength:0,shotBoost:1,scores:[0,0],minutes:+$("#duration").value,elapsed:0,playing:true,paused:0,goalFlash:0,diff:difficulty[$("#difficulty").value],kickoffSide:"A",botWait:0,botPlan:"build",keeperCaught:false,phase:"regular",extraElapsed:0,penaltyA:0,penaltyB:0,penaltyRound:0,teammateSpeed:1,opponentWobble:0,opponentSize:1,teammateSize:1,playerAura:null,ballTrail:null,ballCurve:0,ballGravity:0,ballBounce:.45,shotBoost:1,passBoost:1,timeScale:1,pitchTint:null,weather:null,customColors:null,particles:[],weatherSeed:0,foulMeterTimer:null,foulMeterStart:0,foulMeterPosition:0,foulMeterDirection:1,foulType:null,foulSpot:null};
-selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent;$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
+selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A")}
 function reset(){game=null;$("#endModal").classList.add("hidden");$("#setup").classList.remove("hidden");$("#status").textContent="בחר משחק כדי להתחיל";$("#clock").textContent="00:00";draw()}
 function nearest(team,x,y,skipKeeper=false){let best=-1,d=Infinity;team.forEach((p,i)=>{if(skipKeeper&&p.keeper)return;let q=(p.x-x)**2+(p.y-y)**2;if(q<d){d=q;best=i}});return best}
 function controlled(){return game.A[selected]}
@@ -177,7 +165,7 @@ if(pass){
  if(keys.ArrowDown||keys.KeyS)dy=.35
 }
 let len=Math.hypot(dx,dy)||1;dx/=len;dy/=len;
-const goalKickRestart=game.restartType==="goalKick"?game.restartSide:null;b.owner=null;if(goalKickRestart)b.goalKickSide=goalKickRestart;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";b.lastTouchIndex=o.index;if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1));b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
+const goalKickRestart=game.restartType==="goalKick"?game.restartSide:null;b.owner=null;if(goalKickRestart)b.goalKickSide=goalKickRestart;if(game.restartType){game.restartType=null;hideCrossMeter();}game.lastTouchSide="A";b.lastTouchSide="A";b.lastTouchIndex=o.index;if(o.side==="A"&&game.A[o.index]?.keeper)game.keeperCaught=false;let power=(pass?(game.passBoost||1):(game.shotBoost||1))*playerOVRFactor(p);b.vx=dx*(pass?(through?7.1:5.3):8.3)*power;b.vy=dy*(pass?(through?7.1:5.3):8.3)*power;game.shotBoost=1;game.passBoost=1;
 b.x=p.x+dx*17;b.y=p.y+dy*17;
 }
 function distance(a,b){return Math.hypot(a.x-b.x,a.y-b.y)}
@@ -225,7 +213,7 @@ function goal(scoring){
  $("#status").textContent="⚽ גול!";kickoff(scoring==="A"?"B":"A");game.paused=2.2;game.botWait=game.diff.wait/1000+1.2;
  $("#status").textContent=`⚽ גווווול! הקהל בטירוף! ${scoring==="A"?"גול לקבוצה שלך":"גול ליריבה"}!`;
 }
-function moveToward(p,x,y,speed,step){let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;let n=Math.min(d,speed*step);p.x+=dx/d*n;p.y+=dy/d*n;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y))}
+function moveToward(p,x,y,speed,step){speed*=playerOVRFactor(p);let dx=x-p.x,dy=y-p.y,d=Math.hypot(dx,dy)||1;let n=Math.min(d,speed*step);p.x+=dx/d*n;p.y+=dy/d*n;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y))}
 function nearestIndex(team,x,y,skipKeeper=false){let best=skipKeeper?1:0,dist=Infinity;team.forEach((q,i)=>{if(skipKeeper&&q.keeper)return;const d=(q.x-x)**2+(q.y-y)**2;if(d<dist){dist=d;best=i}});return best}
 function hideCrossMeter(){$("#crossMeter").classList.add("hidden");if(game)game.crossMeterActive=false}
 function beginRestart(type,side,x,y){
@@ -312,7 +300,7 @@ function update(dt){if(!game||!game.playing)return;let step=dt/16.67*(game.timeS
 if(game.crossMeterActive){game.crossElapsed=(game.crossElapsed||0)+dt;if(game.crossElapsed>=85){game.crossElapsed=0;game.crossMarker=Math.random();}$("#crossMarker").style.left=(game.crossMarker*100)+"%";}
 let nowFx=performance.now();if(game.ballCurveUntil&&nowFx>game.ballCurveUntil)game.ballCurve=0;if(game.ballGravityUntil&&nowFx>game.ballGravityUntil)game.ballGravity=0;if(game.teammateSpeedUntil&&nowFx>game.teammateSpeedUntil)game.teammateSpeed=1;if(game.opponentWobbleUntil&&nowFx>game.opponentWobbleUntil)game.opponentWobble=0;if(game.timeScaleUntil&&nowFx>game.timeScaleUntil)game.timeScale=1;let p=controlled(),dx=(keys.ArrowRight||keys.KeyD?1:0)-(keys.ArrowLeft||keys.KeyA?1:0),dy=(keys.ArrowDown||keys.KeyS?1:0)-(keys.ArrowUp||keys.KeyW?1:0),len=Math.hypot(dx,dy)||1;
 // כל שחקן, כולל השוער, ניתן לשליטה כשהוא נבחר.
-const boostNow=performance.now()<game.userBoostUntil?(game.userBoostMultiplier||2.5):1;const moveSpeed=(keys.KeyC?10.5:3.5)*boostNow;
+const boostNow=performance.now()<game.userBoostUntil?(game.userBoostMultiplier||2.5):1;const moveSpeed=(keys.KeyC?10.5:3.5)*boostNow*playerOVRFactor(p);
 p.x+=dx/len*moveSpeed*step;p.y+=dy/len*moveSpeed*step;
 p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));
 if(game.restartType==="goalKick"&&game.restartSide==="A")p.x=Math.min(p.x,W/2-10);
@@ -323,8 +311,8 @@ if(b.owner.side==="B"){game.botWait=Math.max(0,game.botWait-dt/1000);let attackG
 if(defender&&distance(defender,owner)<25){b.owner=null;b.lastTouchSide="A";b.vx=-2.5;b.vy=(Math.random()-.5)*2;game.botPlan="under pressure"}
 else if(game.botWait<=0){let inShootingRange=owner.x<field.x+field.w*.28&&Math.abs(owner.y-H/2)<170;
 if(game.restartType==="corner"){launchCornerCross("B",.68);game.botWait=1.1;}
-else if(inShootingRange){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0;b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
-else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5;b.vy=vy/l*5.5;game.botPlan="pass";game.botWait=1.2}}
+else if(inShootingRange){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";b.vx=-8.0*playerOVRFactor(owner);b.vy=(H/2-b.y)*.025;b.isShot=true;game.botPlan="shoot"}
+else if(game.botPlan==="build"&&Math.random()<game.diff.passRate){let receiver=game.B.filter(q=>!q.keeper&&q.idx!==owner.idx).sort((u,v)=>distance(u,owner)-distance(v,owner))[0];if(receiver){if(game.restartType==="goalKick")b.goalKickSide="B";b.owner=null;game.restartType=null;b.lastTouchSide="B";let vx=receiver.x-owner.x,vy=receiver.y-owner.y,l=Math.hypot(vx,vy)||1;b.vx=-Math.abs(vx/l)*5.5*playerOVRFactor(owner);b.vy=vy/l*5.5*playerOVRFactor(owner);game.botPlan="pass";game.botWait=1.2}}
 else {game.botPlan="build";game.botWait=.7;}}}}
 else {b.x+=b.vx*step;b.y+=b.vy*step;b.vx*=.989;b.vy*=.989;b.vy+=(game.ballGravity||0)*step;b.vx+=-(game.ballCurve||0)*b.vy*.012*step;if(performance.now()<(game.ballMagnetUntil||0)){const target=controlled(),dx=target.x-b.x,dy=target.y-b.y,d=Math.hypot(dx,dy)||1,m=game.ballMagnetStrength||.1;b.vx+=dx/d*m*step;b.vy+=dy/d*m*step;}// Slightly encourage loose balls near the touchlines/end lines to run out more often,
 // creating more corners, throw-ins and goal kicks without forcing a restart.
@@ -737,8 +725,283 @@ const lineups={
 29:[[1,'Manuel Neuer'],[2,'Joshua Kimmich'],[4,'Jonathan Tah'],[15,'Nico Schlotterbeck'],[18,'Maximilian Mittelstädt'],[6,'Aleksandar Pavlović'],[8,'Florian Wirtz'],[10,'Jamal Musiala'],[7,'Kai Havertz'],[9,'Niclas Füllkrug'],[11,'Serge Gnabry']],
 30:[[1,'Daniel Peretz'],[2,'Eli Dasa'],[5,'Raz Shlomo'],[4,'Stav Lemkin'],[3,'Roy Revivo'],[6,'Neta Lavi'],[8,'Dor Peretz'],[10,'Oscar Gloukh'],[7,'Manor Solomon'],[9,'Tai Baribo'],[11,'Anan Khalaili']],
 31:[[1,'Gianluigi Donnarumma'],[2,'Giovanni Di Lorenzo'],[5,'Alessandro Bastoni'],[3,'Federico Dimarco'],[4,'Riccardo Calafiori'],[8,'Sandro Tonali'],[18,'Nicolò Barella'],[6,'Davide Frattesi'],[10,'Federico Chiesa'],[9,'Mateo Retegui'],[11,'Moise Kean']]
+
 };
-function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,role:i===0?"GK":""}}
+// Individual ratings (1-99). Ratings are informed by current 2026/27 form/rankings
+// and squad quality, with additional judgement for players not covered by public lists.
+const playerOVR={
+"Lamine Yamal":96,"Erling Haaland":95,"Kylian Mbappé":95,"Jude Bellingham":94,
+"Vinícius Júnior":94,"Harry Kane":94,"Michael Olise":93,"Pedri":93,"Raphinha":93,
+"Rodri":93,"Bukayo Saka":93,"Mohamed Salah":92,"Lautaro Martínez":92,
+"Federico Valverde":92,"Ousmane Dembélé":92,"Florian Wirtz":92,"Jamal Musiala":92,
+"Declan Rice":92,"Virgil van Dijk":91,"Thibaut Courtois":91,"Alisson Becker":91,
+"Alisson":91,"João Neves":90,"Vitinha":90,"Achraf Hakimi":90,"Nuno Mendes":90,
+"Pedri":93,"Julián Álvarez":90,"Antoine Griezmann":89,"Lionel Messi":92,
+"Cristiano Ronaldo":86,"Neymar":87,"Vinícius Júnior":94,"Rayan Cherki":90,
+"Dominik Szoboszlai":90,"Alexander Isak":90,"William Saliba":91,
+"Gabriel Magalhães":90,"Martin Ødegaard":91,"David Raya":89,"Joshua Kimmich":91,
+"Manuel Neuer":88,"Dayot Upamecano":88,"Luis Díaz":90,"Fabián Ruiz":88,
+"Jérémy Doku":88,"Phil Foden":90,"Gianluigi Donnarumma":90,
+"Bernardo Silva":89,"Enzo Fernández":89,"Bruno Fernandes":89,"Bruno Guimarães":88,
+"Rúben Dias":90,"Joško Gvardiol":89,"Federico Dimarco":89,"Nicolò Barella":90,
+"Alessandro Bastoni":90,"Marcus Thuram":89,"Jude Bellingham":94,
+"Kenan Yıldız":88,"Désiré Doué":89,"Bradley Barcola":88,"Gonçalo Ramos":86,
+"Joan García":87,"Pau Cubarsí":88,"Alejandro Balde":87,"Gavi":87,
+"Fermín López":86,"Rafael Leão":89,"Christian Pulisic":88,"Mike Maignan":89,
+"Jérémy Jacquet":86,"Harry Kane":94,"Moisés Caicedo":89,"Cole Palmer":91,
+"João Pedro":89,"Morgan Rogers":88,"Sandro Tonali":89,"Kaoru Mitoma":87,
+"Bart Verbruggen":87,"Jan Paul van Hecke":87,"James Milner":78,
+"Emiliano Martínez":89,"Alexis Mac Allister":89,"Enzo Fernández":89,
+"Rodrigo De Paul":87,"Alexis Mac Allister":89,"Ángel Di María":85,
+"Ángel Correa":84,"Lautaro Martínez":92,"Nicolás Tagliafico":84,
+"Lisandro Martínez":87,"Cristian Romero":89,"Neymar":87,"Raphinha":93,
+"Vinícius Júnior":94,"Casemiro":83,"Richarlison":82,"Rui Silva":83,
+"Isco":87,"Antoine Griezmann":89,"Jan Oblak":89,"Koke":85,
+"Álvaro Morata":83,"Rodri":93,"Nico Williams":89,"Unai Simón":87,
+"Fabián Ruiz":88,"Dani Olmo":88,"Álvaro Morata":83,
+"Declan Rice":92,"Harry Kane":94,"Jude Bellingham":94,"Bukayo Saka":93,
+"Jordan Henderson":79,"Harvey Elliott":83,"Mohammed Kudus":87,
+"Marcus Rashford":85,"Bruno Fernandes":89,"Mason Mount":82,
+"Benjamin Šeško":86,"Bryan Mbeumo":88,"Matthijs de Ligt":87,
+"Lisandro Martínez":87,"Luke Shaw":83,"Trent Alexander-Arnold":89,
+"Federico Valverde":92,"Arda Güler":88,"Antonio Rüdiger":88,
+"Thibaut Courtois":91,"Kylian Mbappé":95,"Jamal Musiala":92,
+"Michael Olise":93,"Alphonso Davies":88,"Konrad Laimer":86,
+"Manuel Akanji":86,"Djed Spence":83,"Yann Bisseck":85,
+"Petar Sučić":84,"Henrikh Mkhitaryan":82,"Francesco Pio Esposito":83,
+"Douglas Luiz":84,"Weston McKennie":84,"Bremer":88,"Guglielmo Vicario":87,
+"Nick Woltemade":85,"Randal Kolo Muani":85,"Gonçalo Ramos":86,
+"Alessandro Bastoni":90,"Theo Hernández":88,"Olivier Giroud":80,
+"Gabriel Jesus":83,"Sergi Darder":83,"Martin Braithwaite":79,
+"Gerard Moreno":86,"Álex Baena":87,"Georges Mikautadze":85,
+"João Cancelo":87,"Ferran Torres":85,"Eric García":83,
+"Rayan Cherki":90,"Elliot Anderson":87,"Ayyoub Bouaddi":82,
+"Matheus Nunes":85,"Nico O'Reilly":84,"Jérémy Doku":88,
+"Phil Foden":90,"Erling Haaland":95,"Marc Guéhi":87,
+"James Tarkowski":84,"Morgan Gibbs-White":88,"Caoimhin Kelleher":86,
+"James Trafford":85,"Luka Modrić":84,"Adrien Rabiot":85,
+"Yunus Musah":82,"Gonçalo Ramos":86,"Sankhoun Diawara":73,
+"Alajbegović":80,"Davide Bartesaghi":78,"Davide Gila":82,
+"Daniel Peretz":78,"Eli Dasa":76,"Raz Shlomo":77,"Miguel Vítor":77,
+"Roy Revivo":77,"Neta Lavi":77,"Dor Peretz":79,"Oscar Gloukh":84,
+"Manor Solomon":82,"Shon Weissman":77,"Eran Zahavi":78,
+
+"Abde Ezzalzouli":84,
+"Alberto Moleiro":83,
+"Alejandro Grimaldo":89,
+"Aleksandar Pavlović":85,
+"Alexander Sørloth":86,
+"Alexis Cisse":70,
+"Amad Diallo":84,
+"Anan Khalaili":76,
+"Andy Robertson":86,
+"Anthony Gordon":86,
+"Antony":82,
+"António Silva":84,
+"Arnaut Danjuma":81,
+"Aurélien Tchouaméni":88,
+"Aymeric Laporte":85,
+"Ayoze Pérez":84,
+"Ben White":87,
+"Benno Schmitz":73,
+"Caio Henrique":83,
+"Carlos Augusto":84,
+"Carlos Baleba":86,
+"Clemens Riedel":73,
+"Cucho Hernández":83,
+"César Tárrega":77,
+"Daniel Svensson":79,
+"Davide Frattesi":85,
+"Davie Selke":76,
+"Dejan Ljubičić":76,
+"Denis Huseinbašić":75,
+"Diego Llorente":79,
+"Diogo Costa":88,
+"Diogo Dalot":84,
+"Dominic Solanke":85,
+"Drake Callender":76,
+"Dávid Hancko":87,
+"Eberechi Eze":88,
+"Edu Expósito":78,
+"Eduardo Camavinga":89,
+"Eric Martel":76,
+"Estevão":85,
+"Ezri Konsa":87,
+"Facundo Farías":77,
+"Federico Chiesa":85,
+"Federico Redondo":78,
+"Felix Nmecha":81,
+"Ferdi Kadıoğlu":84,
+"Florian Kainz":77,
+"Fran García":82,
+"Fábio Silva":81,
+"Georginio Rutter":85,
+"Gianluca Mancini":84,
+"Giovanni Di Lorenzo":85,
+"Gregor Kobel":89,
+"Guido Rodríguez":82,
+"Harry Maguire":81,
+"Hugo Duro":81,
+"Ibrahima Konaté":89,
+"Iliman Ndiaye":84,
+"Illia Zabarnyi":85,
+"James Maddison":86,
+"Jarell Quansah":82,
+"Javi Guerra":82,
+"Jeremie Frimpong":90,
+"Jhon Lucumí":82,
+"Jobe Bellingham":79,
+"Johnny Cardoso":83,
+"Jonathan Tah":87,
+"Jordi Alba":83,
+"Josep Martínez":81,
+"Joshua Zirkzee":82,
+"José Copete":77,
+"José Ángel Carmona":78,
+"João Gomes":84,
+"Juan Cabal":78,
+"Jules Koundé":89,
+"Julian Chabot":79,
+"Julian Ryerson":82,
+"Jurriën Timber":88,
+"Kai Havertz":87,
+"Kang-in Lee":85,
+"Kobbie Mainoo":84,
+"Koni De Winter":80,
+"Leandro Cabrera":77,
+"Leart Paqarada":75,
+"Leny Yoro":84,
+"Levi Colwill":85,
+"Lewis Dunk":83,
+"Lewis Hall":83,
+"Linton Maina":76,
+"Logan Costa":80,
+"Lucas Paquetá":86,
+"Luis Suárez":83,
+"Luiz Júnior":78,
+"Malo Gusto":84,
+"Manu Koné":85,
+"Marc Cucurella":86,
+"Marc Pubill":78,
+"Marc Roca":80,
+"Marcelo Weigandt":75,
+"Marcos Llorente":87,
+"Mario Hermoso":82,
+"Marko Dmitrović":78,
+"Marquinhos":89,
+"Marten de Roon":82,
+"Martín Zubimendi":88,
+"Marvin Schwäbe":78,
+"Mateo Retegui":85,
+"Mateus Fernandes":82,
+"Matvei Safonov":82,
+"Matías Soulé":85,
+"Maxence Lacroix":83,
+"Maxim De Cuyper":81,
+"Maximilian Beier":84,
+"Maximilian Mittelstädt":87,
+"Maximiliano Falcón":78,
+"Micky van de Ven":88,
+"Mikel Merino":86,
+"Mikel Oyarzabal":87,
+"Mile Svilar":84,
+"Milos Kerkez":85,
+"Moise Kean":84,
+"Mouctar Diakhaby":78,
+"Nahuel Molina":84,
+"Nelson Deossa":78,
+"Niccolò Pisilli":79,
+"Niclas Füllkrug":82,
+"Nico Schlotterbeck":88,
+"Noussair Mazraoui":85,
+"Omar El Hilali":77,
+"Pape Gueye":83,
+"Pascal Groß":84,
+"Pedro Neto":86,
+"Pedro Porro":88,
+"Pere Milla":77,
+"Pierre Kalulu":84,
+"Pol Lozano":77,
+"Quilindschy Hartman":82,
+"Rafel Bauzà":72,
+"Reece James":87,
+"Renato Veiga":81,
+"Riccardo Calafiori":87,
+"Robert Sánchez":82,
+"Robert Taylor":76,
+"Roberto Fernández":77,
+"Robin Le Normand":85,
+"Roger Hinojo":70,
+"Ronald Araújo":88,
+"Ryan Gravenberch":88,
+"Salih Özcan":80,
+"Santiago Castro":83,
+"Santiago Mouriño":78,
+"Senne Lammens":80,
+"Serge Gnabry":85,
+"Sergi Cardona":80,
+"Sergio Busquets":84,
+"Serhou Guirassy":87,
+"Stav Lemkin":76,
+"Stole Dimitrievski":79,
+"Tai Baribo":78,
+"Tajon Buchanan":82,
+"Tani Oluwaseyi":78,
+"Teun Koopmeiners":86,
+"Thierry Correia":79,
+"Thomas Partey":83,
+"Timo Hübers":78,
+"Tomás Avilés":79,
+"Umar Sadiq":79,
+"Valentín Gómez":80,
+"Victor Muñoz":79,
+"Viktor Gyökeres":90,
+"Waldemar Anton":85,
+"Wesley França":82,
+"Xavi Simons":88,
+"Yan Diomande":81,
+"Yankuba Minteh":83,
+"Yasin Ayari":80,
+"Youri Tielemans":87,
+"Álvaro Fidalgo":82,
+"Álvaro Vallés":80,
+"Ángel Ortiz":75,
+"Éder Militão":87,
+};
+const teamBaseOVR=[91,92,92,91,87,90,86,93,82,89,88,87,86,92,88,84,80,92,85,82,86,77,83,92,89,91,90,90,87,87,76,88];
+function playerOVRValue(club,index){
+ const row=(lineups[club]||lineups[23])[index];
+ const name=row?.[1]||"";
+ if(playerOVR[name]!=null)return playerOVR[name];
+ return 75;
+}
+function teamOVR(club){
+ const values=(lineups[club]||lineups[23]).map((_,i)=>playerOVRValue(club,i));
+ return Math.round(values.reduce((a,b)=>a+b,0)/values.length);
+}
+function renderOVRPreview(){
+ const host=document.getElementById("ovrPreviewTeams");
+ if(!host||!lineups)return;
+ const ids=[Number(document.getElementById("teamA").value)||0,Number(document.getElementById("teamB").value)||1];
+ host.innerHTML=ids.map((club,side)=>{
+  const rows=lineups[club]||lineups[23];
+  const teamName=clubs[club]?.[0]||"קבוצה";
+  const roster=rows.map((row,i)=>{
+   const rating=playerOVRValue(club,i);
+   const color=rating>=90?"#f6d65b":rating>=84?"#8de0ad":rating>=78?"#8fd3ff":"#f1f3f5";
+   return `<div style="display:flex;align-items:center;gap:9px;padding:6px 8px;border-bottom:1px solid #29404d"><span style="width:25px;color:#9fb3c1;text-align:center">${row[0]}</span><span style="flex:1;min-width:0">${row[1]}</span><b style="min-width:58px;text-align:center;border-radius:7px;padding:4px 6px;background:#142b38;color:${color}">OVR ${rating}</b></div>`;
+  }).join("");
+  return `<div style="background:#0c1b25;border:1px solid #345366;border-radius:12px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#142b38"><b>${side===0?"🔵":"🔴"} ${teamName}</b><b style="color:#ffe17a">TEAM OVR ${teamOVR(club)}</b></div>${roster}</div>`;
+ }).join("");
+}
+document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("#teamA,#teamB").forEach(sel=>sel.addEventListener("change",renderOVRPreview));renderOVRPreview();});
+function playerOVRFactor(p){
+ const individual=.72+(Math.max(1,Math.min(99,p.ovr||80))/99)*.42;
+ const team=.80+(teamOVR(p.club)/99)*.20;
+ return individual*team;
+}
+function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
+ function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
 function drawShirt(p,side,i,color,scale){
  const info=playerInfo(p,i),keeper=!!p.keeper,sz=(keeper?17:14)*scale;
  ctx.save();ctx.translate(p.x,p.y);
@@ -756,7 +1019,7 @@ function drawShirt(p,side,i,color,scale){
  ctx.fillStyle="#fff";ctx.font=`bold ${Math.max(9,sz*.66)}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(String(info.number),0,sz*.18);
  ctx.restore();
  if(side==="A"&&i===selected){ctx.save();ctx.strokeStyle="#ffd166";ctx.lineWidth=4;ctx.beginPath();ctx.arc(p.x,p.y,sz*1.35,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#ffd166";ctx.font="bold 14px Arial";ctx.textAlign="center";ctx.fillText("▼",p.x,p.y-sz*1.45);ctx.restore();}
- {ctx.save();const label=info.name.toUpperCase();ctx.font=`900 ${Math.max(12,Math.min(20,sz*.9))}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";const labelY=p.y+sz*1.72;const labelW=ctx.measureText(label).width+10;ctx.fillStyle="rgba(0,0,0,.78)";ctx.fillRect(p.x-labelW/2,labelY-10,labelW,20);ctx.lineWidth=2;ctx.strokeStyle="#061b10";ctx.strokeText(label,p.x,labelY);ctx.fillStyle="#fff";ctx.fillText(label,p.x,labelY);ctx.restore();}
+ {ctx.save();const label=info.name.toUpperCase();ctx.font=`900 ${Math.max(12,Math.min(20,sz*.9))}px Arial`;ctx.textAlign="center";ctx.textBaseline="middle";const labelY=p.y+sz*1.72;const labelW=ctx.measureText(label).width+10;ctx.fillStyle="rgba(0,0,0,.82)";ctx.fillRect(p.x-labelW/2,labelY-10,labelW,20);ctx.lineWidth=2;ctx.strokeStyle="#061b10";ctx.strokeText(label,p.x,labelY);ctx.fillStyle="#fff";ctx.fillText(label,p.x,labelY);ctx.font="bold 12px Arial";const rating="OVR "+info.ovr;const rw=ctx.measureText(rating).width+10;ctx.fillStyle="rgba(12,22,35,.88)";ctx.fillRect(p.x-rw/2,labelY+10,rw,16);ctx.fillStyle=info.ovr>=90?"#ffe66d":info.ovr>=82?"#9ee7ff":"#ffffff";ctx.fillText(rating,p.x,labelY+18);ctx.restore();}
 }
 function drawOfficialsAndCrowd(){
  // Simple stands and crowd around the pitch perimeter.
@@ -768,27 +1031,7 @@ function drawOfficialsAndCrowd(){
 function draw(){ctx.clearRect(0,0,W,H);ctx.fillStyle=(game&&game.pitchTint)||"#16804b";ctx.fillRect(0,0,W,H);for(let i=0;i<10;i++){ctx.fillStyle=(game&&game.pitchTint)?(i%2?game.pitchTint:shadeHex(game.pitchTint,-12)):(i%2?"#137343":"#16804b");ctx.fillRect(field.x+i*field.w/10,field.y,field.w/10,field.h)}
 ctx.strokeStyle="#fff";ctx.lineWidth=4;ctx.strokeRect(field.x,field.y,field.w,field.h);ctx.beginPath();ctx.moveTo(W/2,field.y);ctx.lineTo(W/2,field.y+field.h);ctx.stroke();ctx.beginPath();ctx.arc(W/2,H/2,112.5,0,Math.PI*2);ctx.stroke();ctx.fillStyle="#fff";ctx.fillRect(field.x-22.5,H/2-105,22.5,210);ctx.fillRect(field.x+field.w,H/2-105,22.5,210);ctx.strokeRect(field.x,H/2-210,180,420);ctx.strokeRect(field.x+field.w-180,H/2-210,180,420);ctx.strokeRect(field.x,H/2-105,75,210);ctx.strokeRect(field.x+field.w-75,H/2-105,75,210);
 if(game){drawOfficialsAndCrowd();if(performance.now()<(game.goalScorerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.textBaseline="middle";const scorerText=game.goalScorerName||"GOAL!";ctx.font=`900 ${Math.min(112,Math.max(58,W/(scorerText.length*.62)))}px Arial`;ctx.lineWidth=15;ctx.strokeStyle="#07131dcc";ctx.strokeText(scorerText,W/2,H/2);ctx.fillStyle="#ffe66d";ctx.shadowColor="#ffb703";ctx.shadowBlur=28;ctx.fillText(scorerText,W/2,H/2);ctx.restore();}if(performance.now()<(game.crowdCheerUntil||0)){ctx.save();ctx.direction="ltr";ctx.textAlign="center";ctx.font="bold 64px Arial";ctx.lineWidth=9;ctx.strokeStyle="#7a160e";ctx.strokeText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.fillStyle="#fff3a6";ctx.fillText("אוווווווווווווווווווווווווווווווווו!!!",W/2,field.y+72);ctx.restore();}for(let side of ["A","B"])game[side].forEach((p,i)=>{if(p.sentOff)return;const scale=(side==="A"?(game.teammateSize||1):(game.opponentSize||1));ctx.globalAlpha=performance.now()<(p.invisibleUntil||0)?.22:1;drawShirt(p,side,i,(game.customColors&&game.customColors[side])||clubs[p.club][2],scale);ctx.globalAlpha=1;});if(game.ballTrail){ctx.save();ctx.globalAlpha=.28;ctx.fillStyle=game.ballTrail;for(let k=1;k<=6;k++){ctx.beginPath();ctx.arc(game.ball.x-game.ball.vx*k*1.8,game.ball.y-game.ball.vy*k*1.8,Math.max(2,(game.ball.radius||8)*(1-k*.12)),0,Math.PI*2);ctx.fill()}ctx.restore()}ctx.fillStyle="#fff";ctx.beginPath();ctx.arc(game.ball.x,game.ball.y,game.ball.radius||8,0,Math.PI*2);ctx.fill();ctx.strokeStyle="#222";ctx.stroke();if(game.weather){ctx.save();ctx.strokeStyle=game.weather.type==="rain"?"#b8e8ff":"#ffffff";ctx.fillStyle="#fff";for(let n=0;n<game.weather.amount;n++){let x=(n*137+performance.now()*.08)%W,y=(n*83+performance.now()*(game.weather.type==="rain"? .35:.08))%H;if(game.weather.type==="rain"){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-5,y+12);ctx.stroke()}else{ctx.globalAlpha=.7;ctx.beginPath();ctx.arc(x,y,2+(n%3),0,Math.PI*2);ctx.fill()}}ctx.restore()}if(game.particles&&game.particles.length){game.particles=game.particles.filter(z=>z.until>performance.now());game.particles.forEach(z=>{ctx.globalAlpha=Math.max(0,(z.until-performance.now())/z.life);ctx.fillStyle=z.color;ctx.beginPath();ctx.arc(z.x,z.y,z.size,0,Math.PI*2);ctx.fill();z.x+=z.vx;z.y+=z.vy;z.vy+=.025});ctx.globalAlpha=1}}else{ctx.fillStyle="#fff";ctx.font="28px Arial";ctx.textAlign="center";ctx.fillText("לחץ על המגרש כדי להתחיל!",W/2,H/2)}}
-function loop(t){let dt=Math.min(50,t-last||16);last=t;
- if(online.role!=="guest")update(dt);
- if(online.role==="host"){applyGuestControl(dt);publishOnlineState();}
- draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
-// Firebase multiplayer: host simulates the full match; guest sends controls and receives game snapshots.
-const firebaseConfig={apiKey:"AIzaSyA1yWNIH6fnFAe3ftz6oK8GpqV2k34Ea4U",authDomain:"by-soccer.firebaseapp.com",databaseURL:"https://by-soccer-default-rtdb.firebaseio.com",projectId:"by-soccer",storageBucket:"by-soccer.firebasestorage.app",messagingSenderId:"942864618831",appId:"1:942864618831:web:98814455225cbf2faae13a",measurementId:"G-LQZ5GBCNJF"};
-let online={role:null,uid:null,roomId:null,roomRef:null,stateRef:null,playersRef:null,inputsRef:null,guestUid:null,guestConnected:false,remote:{keys:{},selected:9,action:null},lastPublish:0,lastAction:0,stateHandler:null,playersHandler:null,inputHandler:null};
-function onlineMessage(t){const e=$("#onlineStatus");if(e)e.textContent=t;}
-function roomCode(){return Math.random().toString(36).slice(2,7).toUpperCase();}
-async function onlineDB(){if(!window.firebase)throw Error("Firebase לא נטען. בדוק חיבור לאינטרנט.");if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);if(!firebase.auth().currentUser)await firebase.auth().signInAnonymously();online.uid=firebase.auth().currentUser.uid;return firebase.database();}
-function setOnlineControls(active){$("#leaveRoomBtn").classList.toggle("hidden",!active);$("#createRoomBtn").disabled=active;$("#joinRoomBtn").disabled=active;$("#roomCodeInput").disabled=active;}
-async function createOnlineRoom(){try{const db=await onlineDB(),code=roomCode();online.role="host";online.roomId=code;online.roomRef=db.ref("rooms/"+code);online.stateRef=online.roomRef.child("state");online.playersRef=online.roomRef.child("players");online.inputsRef=online.roomRef.child("inputs");await online.roomRef.set({hostId:online.uid,createdAt:firebase.database.ServerValue.TIMESTAMP,players:{[online.uid]:{role:"host"}},inputs:{},state:{status:"waiting"}});online.playersHandler=online.playersRef.on("value",ss=>{const ps=ss.val()||{};const g=Object.entries(ps).find(([id,v])=>id!==online.uid&&v&&v.role==="guest");online.guestUid=g?g[0]:null;online.guestConnected=!!g;if(online.inputHandler&&online.inputsRef)online.inputsRef.off("value",online.inputHandler);online.inputHandler=null;if(online.guestUid){online.inputHandler=ss2=>{online.remote=ss2.val()||{keys:{},selected:9};};online.inputsRef.child(online.guestUid).on("value",online.inputHandler);}onlineMessage(`החדר ${code} מוכן · ${online.guestConnected?"2/2 שחקנים":"ממתין לחבר"} · אתה המארח`);});$("#roomCodeInput").value=code;const u=new URL(location.href);u.searchParams.set("room",code);$("#roomInvite").textContent="קישור להזמנה: "+u.href;setOnlineControls(true);onlineMessage(`החדר ${code} נוצר! לחץ על המגרש כדי להתחיל ושלח לחבר את הקישור.`);}catch(e){console.error(e);onlineMessage("יצירת החדר נכשלה: "+(e.message||e));online.role=null;}}
-async function joinOnlineRoom(codeArg){try{const code=(codeArg||$("#roomCodeInput").value||new URL(location.href).searchParams.get("room")||"").trim().toUpperCase();if(!code){onlineMessage("כתוב קוד חדר או פתח קישור הזמנה.");return;}const db=await onlineDB(),ref=db.ref("rooms/"+code),ss=await ref.get();if(!ss.exists()){onlineMessage("החדר לא נמצא. בדוק את הקוד.");return;}const room=ss.val()||{};if(room.players&&Object.values(room.players).some(v=>v&&v.role==="guest")){onlineMessage("החדר כבר מלא.");return;}online.role="guest";online.roomId=code;online.roomRef=ref;online.stateRef=ref.child("state");online.playersRef=ref.child("players");online.inputsRef=ref.child("inputs");await online.playersRef.child(online.uid).set({role:"guest"});online.stateHandler=online.stateRef.on("value",snap=>{const v=snap.val();if(v&&v.status==="playing"&&v.game)applyOnlineGame(v);});$("#roomCodeInput").value=code;$("#roomInvite").textContent="מחובר לחדר "+code;setOnlineControls(true);onlineMessage("הצטרפת לחדר! ממתין שהמארח יתחיל.");}catch(e){console.error(e);onlineMessage("ההצטרפות נכשלה: "+(e.message||e));online.role=null;}}
-function publishOnlineState(force=false){if(online.role!=="host"||!online.stateRef||!game)return;const now=performance.now();if(!force&&now-online.lastPublish<180)return;online.lastPublish=now;try{online.stateRef.set({status:"playing",game:JSON.parse(JSON.stringify(game)),selected,teamA:+$("#teamA").value,teamB:+$("#teamB").value,clock:$("#clock").textContent,scoreA:$("#scoreA").textContent,scoreB:$("#scoreB").textContent,nameA:$("#nameA").textContent,nameB:$("#nameB").textContent,matchInfo:$("#matchInfo").textContent}).catch(e=>onlineMessage("שגיאת סנכרון: "+e.message));}catch(e){console.warn(e);}}
-function applyOnlineGame(v){if(online.role!=="guest")return;if(!game){$("#teamA").value=String(v.teamB);$("#teamB").value=String(v.teamA);start();}game=v.game;$("#nameA").textContent=v.nameB||"קבוצה א׳";$("#nameB").textContent=v.nameA||"קבוצה ב׳";$("#scoreA").textContent=v.scoreB??0;$("#scoreB").textContent=v.scoreA??0;$("#clock").textContent=v.clock||"00:00";$("#matchInfo").textContent=v.matchInfo||"משחק אונליין";$("#status").textContent="משחק אונליין – אתה הקבוצה היריבה";$("#setup").classList.add("hidden");}
-function guestSendInput(action=null){if(online.role!=="guest"||!online.inputsRef||!online.uid)return;const payload={keys:{ArrowUp:!!keys.ArrowUp,ArrowDown:!!keys.ArrowDown,ArrowLeft:!!keys.ArrowLeft,ArrowRight:!!keys.ArrowRight,KeyW:!!keys.KeyW,KeyA:!!keys.KeyA,KeyS:!!keys.KeyS,KeyD:!!keys.KeyD,KeyC:!!keys.KeyC},selected,at:Date.now()};if(action)payload.action={...action,id:Date.now()+Math.random()};online.inputsRef.child(online.uid).set(payload).catch(e=>onlineMessage("שגיאת שליחת פקודה: "+e.message));}
-function applyGuestControl(dt){if(online.role!=="host"||!online.inputsRef||!online.guestConnected||!game)return;const r=online.remote||{},k=r.keys||{},idx=Math.max(1,Math.min(10,Number(r.selected)||9)),p=game.B[idx];if(p){let dx=(k.ArrowRight||k.KeyD?1:0)-(k.ArrowLeft||k.KeyA?1:0),dy=(k.ArrowDown||k.KeyS?1:0)-(k.ArrowUp||k.KeyW?1:0),len=Math.hypot(dx,dy)||1,step=dt/16.67;p.x+=dx/len*(k.KeyC?10.5:3.5)*step;p.y+=dy/len*(k.KeyC?10.5:3.5)*step;p.x=Math.max(field.x+8,Math.min(field.x+field.w-8,p.x));p.y=Math.max(field.y+8,Math.min(field.y+field.h-8,p.y));}const a=r.action;if(a&&a.id&&a.id!==online.lastAction){online.lastAction=a.id;if(a.type==="shoot"&&game.ball.owner?.side==="B"&&game.ball.owner.index===idx){let b=game.ball;b.owner=null;b.lastTouchSide="B";b.isShot=true;b.vx=-8;b.vy=(H/2-b.y)*.025;}if(a.type==="pass"&&game.ball.owner?.side==="B"&&game.ball.owner.index===idx){let b=game.ball,target=game.B.filter(q=>!q.keeper&&q.idx!==idx).sort((u,v)=>distance(u,p)-distance(v,p))[0];if(target){let dx=target.x-p.x,dy=target.y-p.y,l=Math.hypot(dx,dy)||1;b.owner=null;b.lastTouchSide="B";b.vx=-Math.abs(dx/l)*5.3;b.vy=dy/l*5.3;}}if((a.type==="tackle"||a.type==="slide")&&game.ball.owner?.side==="A"){let carrier=game.A[game.ball.owner.index];if(distance(p,carrier)<(a.type==="slide"?65:42))giveOwner("B",idx);}}}
-function leaveOnlineRoom(){try{if(online.role==="guest"&&online.playersRef&&online.uid)online.playersRef.child(online.uid).remove();if(online.role==="host"&&online.roomRef)online.roomRef.remove();if(online.stateRef&&online.stateHandler)online.stateRef.off("value",online.stateHandler);if(online.playersRef&&online.playersHandler)online.playersRef.off("value",online.playersHandler);if(online.inputsRef&&online.inputHandler)online.inputsRef.off("value",online.inputHandler);}catch(e){console.warn(e);}online={role:null,uid:online.uid};$("#roomInvite").textContent="";setOnlineControls(false);onlineMessage("יצאת מהחדר.");reset();}
-$("#createRoomBtn").onclick=createOnlineRoom;$("#joinRoomBtn").onclick=()=>joinOnlineRoom();$("#leaveRoomBtn").onclick=leaveOnlineRoom;setOnlineControls(false);
-const invitedRoom=new URL(location.href).searchParams.get("room");if(invitedRoom){$("#roomCodeInput").value=invitedRoom;setTimeout(()=>joinOnlineRoom(invitedRoom),500);}
-
+function loop(t){let dt=Math.min(50,t-last||16);last=t;update(dt);draw();requestAnimationFrame(loop)}requestAnimationFrame(loop);
 let zDownAt=0,zHandled=false;
 window.addEventListener("keydown",e=>{
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft"].includes(e.code))e.preventDefault();
@@ -813,7 +1056,7 @@ document.querySelectorAll("[data-key]").forEach(btn=>{
  const release=()=>{keys[code]=false;if(code==="KeyZ"&&pressAt){kick(true,performance.now()-pressAt>=380);pressAt=0}};
  ["pointerup","pointerleave","pointercancel"].forEach(ev=>btn.addEventListener(ev,release))
 });
-$("#field").style.cursor="pointer";$("#field").onclick=()=>{if(!game){if(online.role==="guest"){onlineMessage("המארח יתחיל את המשחק.");return;}start();}};$("#reset").onclick=reset;$("#again").onclick=()=>{$("#endModal").classList.add("hidden");reset()};$("#rulesBtn").onclick=()=>$("#rulesModal").classList.remove("hidden");$("#continue").onclick=()=>$("#rulesModal").classList.add("hidden");
+$("#field").style.cursor="pointer";$("#field").onclick=()=>{if(!game)start()};$("#reset").onclick=reset;$("#again").onclick=()=>{$("#endModal").classList.add("hidden");reset()};$("#rulesBtn").onclick=()=>$("#rulesModal").classList.remove("hidden");$("#continue").onclick=()=>$("#rulesModal").classList.add("hidden");
 
 
 </script>
