@@ -56,6 +56,21 @@ small,.hint{color:#b7cbd7}.controls{display:flex;gap:8px;justify-content:center;
  <p class="sub">הדירוג של כל שחקן מופיע כאן לפני תחילת המשחק. 99 הוא הדירוג הגבוה ביותר.</p>
  <div id="ovrPreviewTeams" style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px"></div>
 </section>
+<section class="panel" id="createPlayerPanel" style="margin-top:14px">
+ <h2>➕ צור שחקן</h2>
+ <p class="sub">בחר קבוצה, כתוב שם מלא ודירוג OVR, ובחר את המקום בהרכב שבו השחקן החדש יחליף שחקן.</p>
+ <div class="row">
+  <label>קבוצה<select id="customPlayerTeam"></select></label>
+  <label>שם מלא<input id="customPlayerName" type="text" maxlength="40" autocomplete="off" autocapitalize="off" spellcheck="false" dir="auto" placeholder="שם לשחקן" title="אפשר לכתוב שם פרטי ושם משפחה עם רווח ביניהם" style="padding:11px;border-radius:10px;border:0"></label>
+  <label>מספר חולצה (1–99)<input id="customPlayerNumber" type="number" min="1" max="99" value="10" style="padding:11px;border-radius:10px;border:0"></label>
+  <label>OVR (1–99)<input id="customPlayerOVR" type="number" min="1" max="99" value="80" style="padding:11px;border-radius:10px;border:0"></label>
+  <label>עמדה<select id="customPlayerPosition" style="padding:11px;border-radius:10px;border:0">
+   <option value="שוער">שוער</option><option value="מגן ימני">מגן ימני</option><option value="בלם">בלם</option><option value="מגן שמאלי">מגן שמאלי</option><option value="קשר אחורי">קשר אחורי</option><option value="קשר מרכזי" selected>קשר מרכזי</option><option value="קשר התקפי">קשר התקפי</option><option value="כנף ימין">כנף ימין</option><option value="כנף שמאל">כנף שמאל</option><option value="חלוץ">חלוץ</option>
+  </select></label>
+  <label>מחליף בהרכב<select id="customPlayerSlot"></select></label>
+ </div>
+ <div class="row" style="margin-top:10px"><button id="createCustomPlayerBtn">➕ צור והוסף להרכב</button><span id="customPlayerStatus" class="hint" aria-live="polite"></span></div>
+</section>
 
 <section class="panel" id="onlinePanel">
  <h2>🌐 משחק אונליין עם חברים</h2>
@@ -143,16 +158,16 @@ function formation(club=0){
  const f442=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.48,.15],[.48,.38],[.48,.62],[.48,.85],[.75,.35],[.75,.65]];
  return [f433,f4231,f433,f4231,f442,f352,f433,f4231,f4231,f433,f433,f4231,f352,f433,f352,f433,f442,f433,f433,f442,f433,f442,f433,f433,f433,f4231,f433,f4231,f433,f4231,f442,f433][club]||f433;
 }
-function makeTeam(side,club){return formation(club).map((pos,i)=>{let x=side==="A"?field.x+pos[0]*field.w:field.x+(1-pos[0])*field.w;return{x,y:field.y+pos[1]*field.h,homeX:x,homeY:field.y+pos[1]*field.h,baseHomeX:x,baseHomeY:field.y+pos[1]*field.h,side,idx:i,keeper:i===0,club,ovr:playerOVRValue(club,i),stamina:1}})}
+function makeTeam(side,club){return formation(club).map((pos,i)=>{const row=(lineups[club]||lineups[23])[i]||[];const keeper=i===0;let px=keeper?.025:pos[0],py=keeper?.5:pos[1];let x=side==="A"?field.x+px*field.w:field.x+(1-px)*field.w;return{x,y:field.y+py*field.h,homeX:x,homeY:field.y+py*field.h,baseHomeX:x,baseHomeY:field.y+py*field.h,side,idx:i,keeper,club,ovr:playerOVRValue(club,i),stamina:1}})}
 function start(){let a=+$("#teamA").value,b=+$("#teamB").value;if(a===b){b=(b+1)%clubs.length;$("#teamB").value=b}
 game={A:makeTeam("A",a),B:makeTeam("B",b),ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,radius:8,lockedUntil:0,lastTouchSide:"A",isShot:false},enemyFrozenUntil:0,enemySlowUntil:0,enemySlowMultiplier:.22,enemyKeeperAwayUntil:0,userKeeperAwayUntil:0,userBoostUntil:0,userBoostMultiplier:2.5,ballMagnetUntil:0,ballMagnetStrength:0,shotBoost:1,scores:[0,0],minutes:+$("#duration").value,elapsed:0,playing:true,paused:0,goalFlash:0,diff:difficulty[$("#difficulty").value],kickoffSide:"A",botWait:0,botPlan:"build",keeperCaught:false,phase:"regular",extraElapsed:0,penaltyA:0,penaltyB:0,penaltyRound:0,teammateSpeed:1,opponentWobble:0,opponentSize:1,teammateSize:1,playerAura:null,ballTrail:null,ballCurve:0,ballGravity:0,ballBounce:.45,shotBoost:1,passBoost:1,timeScale:1,pitchTint:null,weather:null,customColors:null,particles:[],weatherSeed:0,foulMeterTimer:null,foulMeterStart:0,foulMeterPosition:0,foulMeterDirection:1,foulType:null,foulSpot:null};
-selected=9;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
+selected=0;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
 function reset(){game=null;$("#endModal").classList.add("hidden");$("#setup").classList.remove("hidden");$("#status").textContent="בחר משחק כדי להתחיל";$("#clock").textContent="00:00";draw()}
 function nearest(team,x,y,skipKeeper=false){let best=-1,d=Infinity;team.forEach((p,i)=>{if(skipKeeper&&p.keeper)return;let q=(p.x-x)**2+(p.y-y)**2;if(q<d){d=q;best=i}});return best}
 function controlled(){return game.A[selected]}
 function giveOwner(side,index){if(!game)return;
  game.ball.crossing=false;game.ball.lastTouchSide=side;game.ball.lastTouchIndex=index;game.ball.lockedUntil=0;game.ball.owner={side,index};let p=game[side][index];if(side==="A")selected=index;game.ball.x=p.x+(side==="A"?14:-14);game.ball.y=p.y;game.ball.vx=game.ball.vy=0}
-function kickoff(side){game.ball.x=W/2;game.ball.y=H/2;game.ball.vx=game.ball.vy=0;game.ball.owner=null;game.kickoffSide=side;game.paused=1.4;game.botWait=game.diff.wait/1000;game.A.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.B.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.ball.lockedUntil=0;if(side==="A")giveOwner("A",6);else giveOwner("B",6);$("#status").textContent=side==="A"?"הכדור שלך – פתיחת משחק":"פתיחת משחק – היריב מתחיל"}
+function kickoff(side){game.ball.x=W/2;game.ball.y=H/2;game.ball.vx=game.ball.vy=0;game.ball.owner=null;game.kickoffSide=side;game.paused=1.4;game.botWait=game.diff.wait/1000;game.A.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.B.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.ball.lockedUntil=0;if(side==="A")giveOwner("A",6);else giveOwner("B",6);selected=0;$("#status").textContent=side==="A"?"🧤 אתה השוער! לחץ X כדי לעבור לשחקן אחר":"🧤 אתה השוער! היריב מתחיל"}
 function kick(pass=false,through=false){
 if(!game||!game.playing||game.paused>0)return;
 let b=game.ball,o=b.owner;if(!o||o.side!=="A")return;
@@ -343,7 +358,7 @@ if(!b.owner){
 if(Math.hypot(b.vx,b.vy)<.12)b.vx=b.vy=0;
 if(performance.now()>(b.lockedUntil||0))for(let side of ["A","B"]){let tm=game[side],idx=nearest(tm,b.x,b.y,side==="A");if(idx>=0&&distance(tm[idx],b)<(16+Math.max(0,(b.radius||8)-8)*.55)&&Math.hypot(b.vx,b.vy)<4)giveOwner(side,idx)}
 // Keep goalkeepers inside their goal area and never let them drift behind the goal line.
-for(let side of ["A","B"]){let g=game[side][0],gx=side==="A"?field.x+28:field.x+field.w-28,gy=H/2+(b.y-H/2)*.28;const keeperAway=side==="B"?performance.now()<(game.enemyKeeperAwayUntil||0):performance.now()<(game.userKeeperAwayUntil||0);if(!keeperAway){const keeperFactor=side==="B"&&performance.now()<(game.enemyFrozenUntil||0)?0:1;moveToward(g,gx,gy,1.5*keeperFactor,step)}}
+for(let side of ["A","B"]){let g=game[side][0],gx=side==="A"?field.x+28:field.x+field.w-28,gy=H/2+(b.y-H/2)*.28;const userControlsKeeper=side==="A"&&selected===0;const keeperAway=side==="B"?performance.now()<(game.enemyKeeperAwayUntil||0):performance.now()<(game.userKeeperAwayUntil||0);if(!keeperAway&&!userControlsKeeper){const keeperFactor=side==="B"&&performance.now()<(game.enemyFrozenUntil||0)?0:1;moveToward(g,gx,gy,1.5*keeperFactor,step)}}
 // Physical goalkeeper collision: the ball cannot pass through either keeper.
 for(let side of ["A","B"]){
  let g=game[side][0],d=distance(b,g),contact=13+(b.radius||8);
@@ -1003,12 +1018,43 @@ function renderOVRPreview(){
   const roster=rows.map((row,i)=>{
    const rating=playerOVRValue(club,i);
    const color=rating>=90?"#f6d65b":rating>=84?"#8de0ad":rating>=78?"#8fd3ff":"#f1f3f5";
-   return `<div style="display:flex;align-items:center;gap:9px;padding:6px 8px;border-bottom:1px solid #29404d"><span style="width:25px;color:#9fb3c1;text-align:center">${row[0]}</span><span style="flex:1;min-width:0">${row[1]}</span><b style="min-width:58px;text-align:center;border-radius:7px;padding:4px 6px;background:#142b38;color:${color}">OVR ${rating}</b></div>`;
+   return `<div style="display:flex;align-items:center;gap:9px;padding:6px 8px;border-bottom:1px solid #29404d"><span style="width:25px;color:#9fb3c1;text-align:center">${row[0]}</span><span style="flex:1;min-width:0">${row[1]}${row[2]?` <small style="color:#9fb3c1">(${row[2]})</small>`:""}</span><b style="min-width:58px;text-align:center;border-radius:7px;padding:4px 6px;background:#142b38;color:${color}">OVR ${rating}</b></div>`;
   }).join("");
   return `<div style="background:#0c1b25;border:1px solid #345366;border-radius:12px;overflow:hidden"><div style="display:flex;justify-content:space-between;align-items:center;padding:10px 12px;background:#142b38"><b>${side===0?"🔵":"🔴"} ${teamName}</b><b style="color:#ffe17a">TEAM OVR ${teamOVR(club)}</b></div>${roster}</div>`;
  }).join("");
 }
 document.addEventListener("DOMContentLoaded",()=>{document.querySelectorAll("#teamA,#teamB").forEach(sel=>sel.addEventListener("change",renderOVRPreview));renderOVRPreview();});
+// Custom players: replace a selected starting-XI slot and keep the creation in this browser.
+function initCustomPlayerCreator(){
+ const teamSel=document.getElementById("customPlayerTeam"),slotSel=document.getElementById("customPlayerSlot");
+ if(!teamSel||!slotSel)return;
+ teamSel.innerHTML=clubs.map((c,i)=>`<option value="${i}">${c[0]}</option>`).join("");
+ const positionSel=document.getElementById("customPlayerPosition");
+ function defaultPosition(slot){
+  if(slot===0)return "שוער";
+  if(slot<=4)return slot===1?"מגן ימני":slot===4?"מגן שמאלי":"בלם";
+  if(slot<=7)return "קשר מרכזי";
+  if(slot===8)return "כנף ימין";
+  if(slot===9)return "חלוץ";
+  return "כנף שמאל";
+ }
+ function refreshSlots(){const id=Number(teamSel.value)||0;const rows=lineups[id]||lineups[23];slotSel.innerHTML=rows.map((r,i)=>`<option value="${i}">${i+1}. ${r[1]}</option>`).join("");positionSel.value=defaultPosition(Number(slotSel.value)||0);}
+ teamSel.addEventListener("change",refreshSlots);slotSel.addEventListener("change",()=>{positionSel.value=defaultPosition(Number(slotSel.value)||0);});refreshSlots();
+ try{const saved=JSON.parse(localStorage.getItem("footballChampionsCustomPlayers")||"[]");saved.forEach(item=>{if(!lineups[item.team]||!lineups[item.team][item.slot])return;lineups[item.team][item.slot]=[item.number??lineups[item.team][item.slot][0],item.name,item.position||""];playerOVR[item.name]=item.ovr;});renderOVRPreview();}catch(e){console.warn("Could not load custom players",e);}
+ document.getElementById("createCustomPlayerBtn").addEventListener("click",()=>{
+  const team=Number(teamSel.value);let slot=Number(slotSel.value);const name=document.getElementById("customPlayerName").value.replace(/\s+/g," ").trim(),number=Number(document.getElementById("customPlayerNumber").value),ovr=Number(document.getElementById("customPlayerOVR").value),position=document.getElementById("customPlayerPosition").value,status=document.getElementById("customPlayerStatus");if(position==="שוער"){slot=0;slotSel.value="0";}
+  if(!name){status.textContent="צריך לכתוב שם מלא לשחקן.";return;}
+  if(!Number.isInteger(number)||number<1||number>99){status.textContent="מספר החולצה חייב להיות בין 1 ל־99.";return;}
+  if(!Number.isInteger(ovr)||ovr<1||ovr>99){status.textContent="ה־OVR חייב להיות מספר בין 1 ל־99.";return;}
+  const rows=lineups[team];if(!rows||!rows[slot]){status.textContent="בחר מקום תקין בהרכב.";return;}
+  const oldName=rows[slot][1];rows[slot]=[number,name,position];playerOVR[name]=ovr;
+  try{let saved=JSON.parse(localStorage.getItem("footballChampionsCustomPlayers")||"[]");saved=saved.filter(x=>!(x.team===team&&x.slot===slot));saved.push({team,slot,name,number,ovr,position});localStorage.setItem("footballChampionsCustomPlayers",JSON.stringify(saved));}catch(e){status.textContent="השחקן נוסף, אבל לא ניתן לשמור אותו בדפדפן הזה.";}
+  status.textContent=`${name} (#${number}) נוסף להרכב של ${clubs[team][0]} במקום ${oldName} עם OVR ${ovr}.`;
+  document.getElementById("customPlayerName").value="";refreshSlots();renderOVRPreview();
+ });
+}
+document.addEventListener("DOMContentLoaded",initCustomPlayerCreator);
+
 function playerOVRFactor(p){
  const individual=.72+(Math.max(1,Math.min(99,p.ovr||80))/99)*.42;
  const team=.80+(teamOVR(p.club)/99)*.20;
@@ -1081,6 +1127,9 @@ const invitedRoom=new URL(location.href).searchParams.get("room");if(invitedRoom
 
 let zDownAt=0,zHandled=false;
 window.addEventListener("keydown",e=>{
+ // Do not capture gameplay keys while the user is typing in a form field.
+ // In particular, Space must remain available for full player names.
+ if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
  if(["ArrowUp","ArrowDown","ArrowLeft","ArrowRight","Space","ShiftLeft"].includes(e.code))e.preventDefault();
  keys[e.code]=true;
  if(online.role==="guest"){
@@ -1100,6 +1149,8 @@ window.addEventListener("keydown",e=>{
  if(e.code==="KeyR"){if(!headerBall())startHeaderRun()}
 });
 window.addEventListener("keyup",e=>{
+ // Ignore key releases from text fields as well; they are not game controls.
+ if(e.target && e.target.closest && e.target.closest('input,textarea,select,[contenteditable="true"]')) return;
  keys[e.code]=false;
  if(online.role==="guest"){
   if(e.code==="KeyZ"&&zDownAt){const held=performance.now()-zDownAt;guestSendInput({type:held>=380?"through":"pass"});zDownAt=0;}else guestSendInput();return;
