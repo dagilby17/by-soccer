@@ -896,60 +896,9 @@ function lineupForClub(club){
  // verified lineup; if none is available, show a neutral placeholder roster.
  const name=clubs[club]?.[0];
  if(worldClubLineups[name]) return worldClubLineups[name];
- const aliases={"RCD Espanyol de Barcelona":"RCD Espanyol","Espanyol":"RCD Espanyol","Racing de Santander":"R. Racing Club","Manchester City FC":"Manchester City","Manchester United FC":"Manchester United","Brighton":"Brighton & Hove Albion","Tottenham":"Tottenham Hotspur","AFC Bournemouth":"AFC Bournemouth"};
- if(aliases[name]&&worldClubLineups[aliases[name]]) return worldClubLineups[aliases[name]];
  if(lineups[club]) return lineups[club];
  return genericWorldLineup;
 }
-// סגלי שמות אמיתיים לקבוצות לה ליגה והפרמייר ליג 2026/27.
-// שמות נלקחו מרשימות הסגלים שפורסמו לעונה; הסדר הוא מערך משחק, לא הבטחה להרכב במשחק ספציפי.
-const researchedClubLineups={
-// La Liga
-"Athletic Club":[[1,"Unai Simón"],[2,"Andoni Gorosabel"],[3,"Dani Vivian"],[4,"Aymeric Laporte"],[5,"Yuri Berchiche"],[6,"Mikel Jauregizar"],[7,"Oihan Sancet"],[8,"Iñigo Ruiz de Galarreta"],[9,"Gorka Guruzeta"],[10,"Nico Williams"],[11,"Iñaki Williams"]],
-"Atlético de Madrid":[[13,"Jan Oblak"],[14,"Marcos Llorente"],[24,"Robin Le Normand"],[17,"Dávid Hancko"],[22,"Alejandro Grimaldo"],[6,"Koke"],[5,"Johnny Cardoso"],[10,"Álex Baena"],[7,"Giuliano Simeone"],[19,"Julián Álvarez"],[9,"Alexander Sørloth"]],
-"CA Osasuna":[[1,"Sergio Herrera"],[2,"Valentín Rosier"],[24,"Alejandro Catena"],[22,"Enzo Boyomo"],[3,"Abel Bretones"],[6,"Lucas Torró"],[7,"Jon Moncayola"],[10,"Aimar Oroz"],[14,"Rubén García"],[17,"Raúl Moro"],[17,"Ante Budimir"]],
-"Celta de Vigo":[[13,"Ionut Radu"],[2,"Javi Rodríguez"],[4,"Carl Starfelt"],[20,"Marcos Alonso"],[3,"Javi Galán"],[6,"Ilaix Moriba"],[8,"Miguel Román"],[10,"Hugo Álvarez"],[7,"Williot Swedberg"],[9,"Borja Iglesias"],[10,"Iago Aspas"]],
-"Deportivo Alavés":[[1,"Antonio Sivera"],[2,"Nicolás Valentini"],[5,"Facundo Garcés"],[14,"Nahuel Tenaglia"],[17,"Jonny Otto"],[6,"Ander Guevara"],[8,"Antonio Blanco"],[10,"Carles Aleñá"],[21,"Abde Rebbach"],[11,"Toni Martínez"],[15,"Lucas Boyé"]],
-"Deportivo de La Coruña":[[1,"Leo Román"],[2,"Ximo Navarro"],[4,"Arnau Comas"],[5,"Dani Barcia"],[3,"Angeliño"],[6,"Riki Rodríguez"],[8,"Diego Villares"],[10,"Mario Soriano"],[7,"Yeremay Hernández"],[9,"Pierre-Emerick Aubameyang"],[11,"David Mella"]],
-"Elche CF":[[1,"Matías Dituro"],[2,"Buba Sangaré"],[4,"David Affengruber"],[5,"Pedro Bigas"],[3,"Adrià Pedrosa"],[6,"Marc Aguado"],[8,"Gonzalo Villar"],[10,"Facundo Buonanotte"],[7,"Germán Valera"],[9,"Lucas Cepeda"],[11,"Tete Morente"]],
-"FC Barcelona":[[1,"Joan García"],[23,"Jules Koundé"],[5,"Pau Cubarsí"],[24,"Eric García"],[3,"Alejandro Balde"],[16,"Rodri"],[8,"Pedri"],[20,"Dani Olmo"],[10,"Lamine Yamal"],[11,"Raphinha"],[17,"Anthony Gordon"]],
-"Getafe CF":[[13,"David Soria"],[2,"Kiko Femenía"],[4,"Djené Dakonam"],[15,"Abdel Abqar"],[3,"Juan Iglesias"],[6,"Mario Martín"],[8,"Javi Muñoz"],[10,"Luis Milla"],[7,"Christantus Uche"],[9,"Martín Satriano"],[11,"Borja Mayoral"]],
-"Levante UD":[[1,"Pablo Cuñat"],[2,"Víctor García"],[4,"Dela"],[5,"Mamadou Mandi"],[3,"Manu Sánchez"],[6,"Oriol Rey"],[8,"Hugo Sotelo"],[10,"Carlos Álvarez"],[7,"Thiago Fernández"],[9,"Etta Eyong"],[11,"Iván Romero"]],
-"Málaga CF":[[1,"Alfonso Herrero"],[2,"Puga"],[4,"Nelson Monte"],[5,"Álex Pastor"],[3,"Víctor García"],[6,"Izan Merino"],[8,"Carlos Dotor"],[10,"Dani Lorenzo"],[7,"David Larrubia"],[9,"Chupe"],[11,"Adrián Niño"]],
-"R. Racing Club":[[1,"Jokin Ezkieta"],[2,"Marco Sangalli"],[4,"Manu Hernando"],[5,"Facu González"],[3,"Aarón Martín"],[6,"Íñigo Sainz-Maza"],[8,"Sergio Canales"],[10,"André Almeida"],[7,"Íñigo Vicente"],[9,"Juan Carlos Arana"],[11,"Andrés Martín"]],
-"Racing Santander":[[1,"Jokin Ezkieta"],[2,"Marco Sangalli"],[4,"Manu Hernando"],[5,"Facu González"],[3,"Aarón Martín"],[6,"Íñigo Sainz-Maza"],[8,"Sergio Canales"],[10,"André Almeida"],[7,"Íñigo Vicente"],[9,"Juan Carlos Arana"],[11,"Andrés Martín"]],
-"Rayo Vallecano":[[1,"Augusto Batalla"],[2,"Andrei Rațiu"],[4,"Florian Lejeune"],[5,"Abdul Mumin"],[3,"Pep Chavarría"],[6,"Pathé Ciss"],[8,"Unai López"],[10,"Isi Palazón"],[7,"Álvaro García"],[9,"Alemao"],[11,"Jorge de Frutos"]],
-"RCD Espanyol":[[13,"Marko Dmitrović"],[23,"Omar El Hilali"],[5,"Clemens Riedel"],[6,"Leandro Cabrera"],[3,"Quilindschy Hartman"],[21,"Roger Hinojo"],[10,"Pol Lozano"],[8,"Edu Expósito"],[26,"Rafel Bauzà"],[11,"Pere Milla"],[9,"Roberto Fernández"]],
-"Real Betis":[[1,"Álvaro Vallés"],[2,"Ángel Ortiz"],[3,"Diego Llorente"],[16,"Valentín Gómez"],[15,"Fran García"],[21,"Marc Roca"],[6,"Álvaro Fidalgo"],[18,"Nelson Deossa"],[7,"Antony"],[9,"Cucho Hernández"],[10,"Abde Ezzalzouli"]],
-"Real Madrid":[[1,"Thibaut Courtois"],[8,"Federico Valverde"],[3,"Éder Militão"],[22,"Antonio Rüdiger"],[17,"Marc Cucurella"],[14,"Aurélien Tchouaméni"],[20,"Bernardo Silva"],[15,"Arda Güler"],[25,"Yan Diomande"],[10,"Kylian Mbappé"],[7,"Vinícius Júnior"]],
-"Real Sociedad":[[1,"Álex Remiro"],[2,"Jon Aramburu"],[5,"Igor Zubeldia"],[6,"Jon Martín"],[3,"Sergio Gómez"],[8,"Beñat Turrientes"],[4,"Yangel Herrera"],[10,"Carlos Soler"],[7,"Takefusa Kubo"],[9,"Mikel Oyarzabal"],[11,"Gonçalo Guedes"]],
-"Sevilla FC":[[1,"Odysseas Vlachodimos"],[2,"Juanlu Sánchez"],[4,"José Ángel Carmona"],[5,"Kike Salas"],[3,"Gabriel Suazo"],[6,"Lucien Agoumé"],[8,"Manu Bueno"],[10,"Peque Fernández"],[7,"Rubén Vargas"],[9,"Isaac Romero"],[11,"Chidera Ejuke"]],
-"Valencia CF":[[1,"Stole Dimitrievski"],[2,"Thierry Correia"],[4,"Mouctar Diakhaby"],[5,"César Tárrega"],[3,"José Copete"],[6,"Guido Rodríguez"],[8,"Javi Guerra"],[10,"Harvey Elliott"],[7,"Arnaut Danjuma"],[9,"Hugo Duro"],[11,"Umar Sadiq"]],
-"Villarreal CF":[[1,"Luiz Júnior"],[2,"Santiago Mouriño"],[6,"Logan Costa"],[4,"Renato Veiga"],[3,"Sergi Cardona"],[16,"Thomas Partey"],[5,"Pape Gueye"],[10,"Alberto Moleiro"],[11,"Tajon Buchanan"],[9,"Tani Oluwaseyi"],[22,"Ayoze Pérez"]],
-// Premier League
-"AFC Bournemouth":[[1,"Djorde Petrovic"],[2,"Adam Smith"],[5,"Marcos Senesi"],[27,"James Hill"],[3,"Adrien Truffert"],[12,"Tyler Adams"],[4,"Lewis Cook"],[10,"Alex Scott"],[7,"Marcus Tavernier"],[9,"Evanilson"],[11,"Justin Kluivert"]],
-"Arsenal":[[22,"David Raya"],[12,"Jurriën Timber"],[2,"William Saliba"],[6,"Gabriel Magalhães"],[5,"Riccardo Calafiori"],[41,"Declan Rice"],[39,"Bruno Guimarães"],[8,"Martin Ødegaard"],[7,"Bukayo Saka"],[14,"Viktor Gyökeres"],[10,"Eberechi Eze"]],
-"Aston Villa":[[1,"Marco Bizot"],[2,"Matty Cash"],[4,"Ezri Konsa"],[14,"Pau Torres"],[22,"Ian Maatsen"],[6,"Boubacar Kamara"],[8,"Leon Goretzka"],[7,"John McGinn"],[10,"Emiliano Buendía"],[9,"Nicolas Jackson"],[11,"Alejandro Garnacho"]],
-"Brentford":[[1,"Caoimhín Kelleher"],[2,"Michael Kayode"],[22,"Nathan Collins"],[4,"Sepp van den Berg"],[3,"Rico Henry"],[6,"Vitaly Janelt"],[8,"Mathias Jensen"],[24,"Mikkel Damsgaard"],[7,"Kevin Schade"],[9,"Igor Thiago"],[11,"Dango Ouattara"]],
-"Brighton & Hove Albion":[[1,"Bart Verbruggen"],[24,"Ferdi Kadıoğlu"],[5,"Lewis Dunk"],[29,"Jan Paul van Hecke"],[30,"Maxim De Cuyper"],[20,"Carlos Baleba"],[13,"Pascal Groß"],[8,"Yasin Ayari"],[7,"Yankuba Minteh"],[18,"Georginio Rutter"],[22,"Kaoru Mitoma"]],
-"Chelsea":[[1,"Djordje Petrovic"],[24,"Reece James"],[6,"Levi Colwill"],[5,"Wesley Fofana"],[3,"Malo Gusto"],[25,"Moisés Caicedo"],[8,"Romeo Lavia"],[10,"Cole Palmer"],[18,"Morgan Rogers"],[41,"Estevão"],[20,"João Pedro"]],
-"Coventry City":[[1,"Carl Rushworth"],[27,"Milan van Ewijk"],[4,"Joel Latibeaudiere"],[5,"Ethan Pinnock"],[3,"Jay Dasilva"],[6,"Matt Grimes"],[8,"Jack Rudoni"],[10,"Gustavo Hamer"],[7,"Tatsuhiro Sakamoto"],[9,"Ellis Simms"],[11,"Haji Wright"]],
-"Crystal Palace":[[1,"Dean Henderson"],[2,"Daniel Muñoz"],[5,"Chris Richards"],[6,"Axel Disasi"],[3,"Tyrick Mitchell"],[8,"Adam Wharton"],[20,"Adam Doucouré"],[18,"Daichi Kamada"],[7,"Yeremy Pino"],[9,"Jean-Philippe Mateta"],[11,"Ismaïla Sarr"]],
-"Everton":[[1,"Jordan Pickford"],[2,"Nathan Patterson"],[6,"James Tarkowski"],[32,"Jarrad Branthwaite"],[18,"Vitalii Mykolenko"],[37,"James Garner"],[8,"Kiernan Dewsbury-Hall"],[10,"Jack Grealish"],[7,"Brennan Johnson"],[9,"Thierno Barry"],[11,"Carlos Alcaraz"]],
-"Fulham":[[1,"Bernd Leno"],[2,"Kenny Tete"],[5,"Joachim Andersen"],[3,"Calvin Bassey"],[33,"Antonee Robinson"],[16,"Sander Berge"],[20,"Sasa Lukic"],[10,"Emile Smith Rowe"],[8,"Alex Iwobi"],[7,"Harry Wilson"],[9,"Raúl Jiménez"]],
-"Hull City":[[1,"Ivor Pandur"],[2,"Lewie Coyle"],[5,"Charlie Hughes"],[4,"John Egan"],[3,"Ryan Giles"],[6,"Regan Slater"],[8,"Matt Crooks"],[10,"Abdülkadir Ömür"],[7,"Jaden Philogene"],[9,"João Pedro"],[11,"Liam Delap"]],
-"Ipswich Town":[[1,"Arijanet Muric"],[2,"Ben Johnson"],[5,"Dara O'Shea"],[6,"Jacob Greaves"],[3,"Leif Davis"],[8,"Sam Morsy"],[25,"Massimo Luongo"],[10,"Conor Chaplin"],[7,"Omari Hutchinson"],[9,"Liam Delap"],[11,"Nathan Broadhead"]],
-"Leeds United":[[1,"Illan Meslier"],[2,"Jayden Bogle"],[5,"Joe Rodon"],[6,"Pascal Struijk"],[3,"Junior Firpo"],[8,"Ethan Ampadu"],[4,"Ao Tanaka"],[10,"Brenden Aaronson"],[7,"Daniel James"],[9,"Dominic Calvert-Lewin"],[11,"Wilfried Gnonto"]],
-"Liverpool":[[1,"Alisson Becker"],[30,"Jeremie Frimpong"],[5,"Jérémy Jacquet"],[4,"Ronald Araújo"],[6,"Milos Kerkez"],[38,"Ryan Gravenberch"],[8,"Dominik Szoboszlai"],[7,"Florian Wirtz"],[22,"Victor Muñoz"],[9,"Alexander Isak"],[29,"Bradley Barcola"]],
-"Manchester City":[[1,"Gianluigi Donnarumma"],[27,"Matheus Nunes"],[6,"Marc Guéhi"],[24,"Joško Gvardiol"],[33,"Nico O'Reilly"],[5,"Elliot Anderson"],[17,"Ayyoub Bouaddi"],[47,"Phil Foden"],[10,"Rayan Cherki"],[11,"Iliman Ndiaye"],[9,"Erling Haaland"]],
-"Manchester United":[[1,"Senne Lammens"],[3,"Noussair Mazraoui"],[5,"Harry Maguire"],[15,"Leny Yoro"],[6,"Lisandro Martínez"],[18,"Youri Tielemans"],[37,"Kobbie Mainoo"],[16,"Amad Diallo"],[8,"Bruno Fernandes"],[19,"Bryan Mbeumo"],[11,"Joshua Zirkzee"]],
-"Newcastle United":[[1,"Nick Pope"],[2,"Kieran Trippier"],[5,"Sven Botman"],[4,"Fabian Schär"],[3,"Lewis Hall"],[39,"Bruno Guimarães"],[8,"Sandro Tonali"],[7,"Joelinton"],[10,"Anthony Gordon"],[9,"Alexander Isak"],[11,"Harvey Barnes"]],
-"Nottingham Forest":[[1,"Matz Sels"],[34,"Ola Aina"],[31,"Nikola Milenković"],[5,"Murillo"],[3,"Neco Williams"],[8,"Elliot Anderson"],[6,"Ibrahim Sangaré"],[10,"Morgan Gibbs-White"],[7,"Callum Hudson-Odoi"],[9,"Chris Wood"],[11,"Anthony Elanga"]],
-"Sunderland":[[1,"Robin Roefs"],[2,"Trai Hume"],[5,"Daniel Ballard"],[6,"Omar Alderete"],[3,"Dennis Cirkin"],[8,"Dan Neil"],[7,"Jobe Bellingham"],[10,"Enzo Le Fée"],[11,"Simon Adingra"],[9,"Wilson Isidor"],[14,"Eliezer Mayenda"]],
-"Tottenham Hotspur":[[31,"Antonín Kinský"],[23,"Pedro Porro"],[37,"Micky van de Ven"],[4,"Jan Paul van Hecke"],[3,"Andy Robertson"],[6,"Sandro Tonali"],[14,"Mateus Fernandes"],[20,"Mohammed Kudus"],[10,"James Maddison"],[7,"Xavi Simons"],[19,"Dominic Solanke"]]
-};
-// התאמה לפי שם המועדון, כדי שגם עותק של מועדון שמגיע מהבחירה העולמית יקבל סגל.
-Object.entries(researchedClubLineups).forEach(([name,rows])=>{worldClubLineups[name]=rows;});
 const playerOVR={
 "Ofek Melika":79,"James Tavernier":84,"Tyrese Asante":81,"Raz Shlomo":80,"Roy Revivo":80,"Dor Peretz":84,"Gabi Kanichowsky":83,"Ido Shahar":79,"Osher Davida":80,"Ester Sokler":82,"Hélio Varela":80,
 "Assaf Tzur":77,"Chico":78,"Fernand Mayembo":80,"Yannick Leliendal":77,"Doron Leidner":78,"Andrian Kraev":81,"Roei Alkukin":79,"El Yam Kancepolsky":78,"Douglas Owusu":80,"Emmanuel Boateng":81,"Stav Turiel":78,
