@@ -148,6 +148,133 @@ function fillTeamSelect(select){
 }
 fillTeamSelect($("#teamA"));fillTeamSelect($("#teamB"));
 $("#teamA").value=0;$("#teamB").value=clubCount;
+
+// World leagues and clubs (2026/27) — loaded from a public JSON dataset.
+const worldLeagueFiles=[
+ ["בלגיה","הליגה הבלגית","Belgium_BelgianProLeague.json"],
+ ["ברזיל","הליגה הברזילאית","Brazil_BrazilianSerieA.json"],
+ ["קולומביה","הליגה הקולומביאנית","Colombia_ColombianPrimeraA.json"],
+ ["קרואטיה","הליגה הקרואטית","Croatia_CroatianFootballLeague.json"],
+ ["צ׳כיה","הליגה הצ׳כית","CzechRepublic_CzechFirstLeague.json"],
+ ["דנמרק","הליגה הדנית","Denmark_DanishSuperliga.json"],
+ ["אנגליה","צ׳מפיונשיפ","England_Championship.json"],
+ ["אנגליה","ליגה 1","England_LeagueOne.json"],
+ ["אנגליה","ליגה 2","England_LeagueTwo.json"],
+ ["אנגליה","פרמייר ליג","England_PremierLeague.json"],
+ ["צרפת","ליגה 1","France_Ligue1.json"],
+ ["גרמניה","בונדסליגה","Germany_Bundesliga.json"],
+ ["יוון","הליגה היוונית","Greece_GreekSuperLeague.json"],
+ ["ישראל","ליגת העל","Israel_LigatAl.json"],
+ ["איטליה","סרייה א׳","Italy_SerieA.json"],
+ ["מקסיקו","ליגה MX","Mexico_LigaMX.json"],
+ ["הולנד","ארדיוויזי","Netherlands_Eredivisie.json"],
+ ["פורטוגל","ליגה פורטוגלית","Portugal_LigaPortugal.json"],
+ ["סקוטלנד","ליגת העל הסקוטית","Scotland_ScottishPremiership.json"],
+ ["ספרד","לה ליגה","Spain_LaLiga.json"],
+ ["שוודיה","אלסוונסקאן","Sweden_Allsvenskan.json"],
+ ["טורקיה","סופר ליג","Turkey_SuperLig.json"],
+ ["ארצות הברית","MLS","USA_MLS.json"]
+];
+const worldPalette=[["#174A8B","#FFFFFF"],["#D21F3C","#FFFFFF"],["#168A55","#F7D447"],["#222222","#E8C547"],["#653A8A","#FFFFFF"],["#0D6B75","#FFFFFF"],["#D97706","#172554"]];
+const worldLeagueData=[];
+// גיבוי מובנה לליגת העל בישראל: כך הקבוצות זמינות גם כשפותחים את הקובץ
+// ישירות מהמחשב והדפדפן חוסם טעינת JSON חיצוני.
+const israelLeagueFallback=[
+ ["Hapoel Ramat Gan","HRG"],["Beitar Jerusalem","BEI"],["Bnei Sakhnin","SAK"],
+ ["Hapoel Beer Sheva","HBS"],["Ironi Kiryat Shmona","IKS"],["Hapoel Haifa","HHA"],
+ ["Hapoel Jerusalem","HJL"],["Hapoel Petah Tikva","HPT"],["Hapoel Tel Aviv","HTA"],
+ ["Ironi Tiberias","TIB"],["Maccabi Haifa","MHA"],["Maccabi Netanya","MNE"],
+ ["Maccabi Petach Tikva","MPT"],["Maccabi Tel Aviv","MTA"]
+];
+const israelFallbackClubs=[];
+israelLeagueFallback.forEach((entry,i)=>{
+ const index=clubs.length,colors=worldPalette[i%worldPalette.length];
+ clubs.push([entry[0],entry[1],colors[0],colors[1]]);
+ israelFallbackClubs.push({name:entry[0],index});
+ $('#teamA').add(new Option(entry[0],String(index)));
+ $('#teamB').add(new Option(entry[0],String(index)));
+});
+
+worldLeagueData.push({country:"ישראל",league:"ליגת העל",clubs:israelFallbackClubs});
+
+// גיבוי מקומי לפרמייר ליג 2026/27: הרשימה זמינה גם אם הדפדפן חוסם טעינת JSON.
+const englandPremierFallback=[
+ ["AFC Bournemouth","BOU"],["Arsenal","ARS"],["Aston Villa","AVL"],["Brentford","BRE"],
+ ["Brighton & Hove Albion","BHA"],["Chelsea","CHE"],["Coventry City","COV"],
+ ["Crystal Palace","CRY"],["Everton","EVE"],["Fulham","FUL"],["Hull City","HUL"],
+ ["Ipswich Town","IPS"],["Leeds United","LEE"],["Liverpool","LIV"],
+ ["Manchester City","MCI"],["Manchester United","MUN"],["Newcastle United","NEW"],
+ ["Nottingham Forest","NFO"],["Sunderland","SUN"],["Tottenham Hotspur","TOT"]
+];
+const englandPremierFallbackClubs=[];
+englandPremierFallback.forEach((entry,i)=>{
+ const index=clubs.length,colors=worldPalette[i%worldPalette.length];
+ clubs.push([entry[0],entry[1],colors[0],colors[1]]);
+ englandPremierFallbackClubs.push({name:entry[0],index});
+ $('#teamA').add(new Option(entry[0],String(index)));
+ $('#teamB').add(new Option(entry[0],String(index)));
+});
+
+worldLeagueData.push({country:"אנגליה",league:"פרמייר ליג",clubs:englandPremierFallbackClubs});
+
+// גיבוי מקומי ללה ליגה 2026/27 לפי רשימת 20 הקבוצות של LALIGA.
+const spainLaLigaFallback=[
+ ["Athletic Club","ATH"],["Atlético de Madrid","ATM"],["CA Osasuna","OSA"],
+ ["Celta de Vigo","CEL"],["Deportivo Alavés","ALA"],["Deportivo de La Coruña","DEP"],
+ ["Elche CF","ELC"],["FC Barcelona","BAR"],["Getafe CF","GET"],["Levante UD","LEV"],
+ ["Málaga CF","MAL"],["Racing Santander","RAC"],["Rayo Vallecano","RAY"],
+ ["RCD Espanyol","ESP"],["Real Betis","BET"],["Real Madrid","RMA"],
+ ["Real Sociedad","RSO"],["Sevilla FC","SEV"],["Valencia CF","VAL"],["Villarreal CF","VIL"]
+];
+const spainLaLigaFallbackClubs=[];
+spainLaLigaFallback.forEach((entry,i)=>{
+ const index=clubs.length,colors=worldPalette[i%worldPalette.length];
+ clubs.push([entry[0],entry[1],colors[0],colors[1]]);
+ spainLaLigaFallbackClubs.push({name:entry[0],index});
+ $('#teamA').add(new Option(entry[0],String(index)));
+ $('#teamB').add(new Option(entry[0],String(index)));
+});
+worldLeagueData.push({country:"ספרד",league:"לה ליגה",clubs:spainLaLigaFallbackClubs});
+
+
+function addWorldPicker(side){
+ const host=document.createElement('div');host.className='world-picker';host.innerHTML=`<div class="world-picker-title">${side==='A'?'הקבוצה שלך':'הקבוצה היריבה'} — בחירה לפי מדינה וליגה</div><div class="world-picker-row"><label>מדינה<select id="worldCountry${side}"><option value="">בחר מדינה</option></select></label><label>ליגה<select id="worldLeague${side}" disabled><option value="">בחר ליגה</option></select></label><label>קבוצה<select id="worldClub${side}" disabled><option value="">בחר קבוצה</option></select></label></div>`;
+ const nativeLabel=document.querySelector(side==='A'?'label:has(#teamA)':'label:has(#teamB)');
+ if(nativeLabel){nativeLabel.style.display='none';nativeLabel.parentNode.insertBefore(host,nativeLabel);}
+ const country=host.querySelector(`#worldCountry${side}`),league=host.querySelector(`#worldLeague${side}`),club=host.querySelector(`#worldClub${side}`);
+ // מציגים את המדינות מיד, גם לפני שהקבוצות נטענות מהאינטרנט.
+ const countries=[...new Set(worldLeagueFiles.map(x=>x[0]))].sort((a,b)=>a.localeCompare(b,'he'));
+ countries.forEach(c=>country.add(new Option(c,c)));
+ country.addEventListener('change',()=>{
+  league.innerHTML='<option value="">בחר ליגה</option>';club.innerHTML='<option value="">בחר קבוצה</option>';club.disabled=true;
+  const records=worldLeagueFiles.filter(x=>x[0]===country.value);
+  records.forEach(x=>league.add(new Option(x[1],x[1])));
+  league.disabled=!records.length;
+ });
+ league.addEventListener('change',()=>{
+  club.innerHTML='<option value="">בחר קבוצה</option>';
+  const item=worldLeagueData.find(x=>x.country===country.value&&x.league===league.value);
+  if(item)item.clubs.forEach(c=>club.add(new Option(c.name,String(c.index))));
+  else if(league.value)club.add(new Option('רשימת הקבוצות לא נטענה — בדוק חיבור לאינטרנט',''));
+  club.disabled=!item||!item.clubs.length;
+ });
+ club.addEventListener('change',()=>{if(club.value!==''){const sel=document.getElementById(`team${side}`);sel.value=club.value;sel.dispatchEvent(new Event('change',{bubbles:true}));}});
+ return {country,league,club};
+}
+const worldPickers={A:addWorldPicker('A'),B:addWorldPicker('B')};
+const worldStyle=document.createElement('style');worldStyle.textContent='.world-picker{margin:12px 0;padding:12px;border:1px solid #426070;border-radius:12px;background:#10232e}.world-picker-title{font-weight:800;margin-bottom:9px}.world-picker-row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.world-picker label{display:flex;flex-direction:column;gap:5px;font-size:14px}.world-picker select{min-width:0;width:100%;padding:10px;border-radius:9px;border:1px solid #597586;background:#fff;color:#111;font-size:14px}@media(max-width:600px){.world-picker-row{grid-template-columns:1fr}}';document.head.append(worldStyle);
+async function loadWorldLeagues(){
+ const base='https://raw.githubusercontent.com/oritzio/football-database/master/';
+ const results=await Promise.allSettled(worldLeagueFiles.map(async ([country,league,file])=>{const r=await fetch(base+file);if(!r.ok)throw new Error(file+' ('+r.status+')');const data=await r.json();if(!Array.isArray(data))throw new Error(file+' אינו מכיל רשימה');return {country,league,data};}));
+ let added=0,failed=0;
+ results.forEach((result,i)=>{if(result.status!=='fulfilled'){failed++;console.warn('לא ניתן לטעון ליגה:',worldLeagueFiles[i][2],result.reason);return;}const {country,league,data}=result.value;if(worldLeagueData.some(x=>x.country===country&&x.league===league))return;const clubsInLeague=[];data.forEach((entry,j)=>{const name=String(entry.team_name||entry.name||'').trim();if(!name)return;const abbreviation=String(entry.team_abbreviation||name.replace(/[^A-Za-z]/g,'').slice(0,3).toUpperCase()||'CLB').slice(0,5);const colors=worldPalette[(added+j)%worldPalette.length];const index=clubs.length;clubs.push([name,abbreviation,colors[0],colors[1]]);clubsInLeague.push({name,index});const optionA=new Option(name,String(index)),optionB=new Option(name,String(index));$('#teamA').add(optionA);$('#teamB').add(optionB);added++;});worldLeagueData.push({country,league,clubs:clubsInLeague});});
+ // אם המשתמש כבר בחר מדינה/ליגה בזמן הטעינה, מרעננים את רשימת הקבוצות.
+ Object.values(worldPickers).forEach(p=>{if(p.country.value&&p.league.value){const item=worldLeagueData.find(x=>x.country===p.country.value&&x.league===p.league.value);p.club.innerHTML='<option value="">בחר קבוצה</option>';if(item)item.clubs.forEach(c=>p.club.add(new Option(c.name,String(c.index))));p.club.disabled=!item||!item.clubs.length;}});
+ if(added){$('#status').textContent=`נטענו ${added} קבוצות מ-${worldLeagueData.length} ליגות בעולם`;}
+ else{$('#status').textContent='קבוצות הפרמייר ליג וליגת העל בישראל זמינות גם ללא טעינה מהאינטרנט.';}
+ if(failed)console.warn(`${failed} קובצי ליגה לא נטענו`);
+}
+loadWorldLeagues().catch(err=>{console.warn('World leagues could not be loaded',err);$('#status').textContent='המדינות מוצגות, אך טעינת הקבוצות נכשלה. בדוק חיבור לאינטרנט.';});
 let game=null,keys={},last=0,selected=9;
 const W=2400,H=1455,field={x:60,y:50,w:2280,h:1355};
 const difficulty={easy:{speed:.65,enemySpeed:.65,press:.018,passRate:.35,wait:2200},medium:{speed:.85,enemySpeed:.85,press:.027,passRate:.58,wait:1800},hard:{speed:1,enemySpeed:1,press:.038,passRate:.78,wait:1400},extreme:{speed:1,enemySpeed:1.18,press:.055,passRate:.94,wait:850}};
@@ -158,16 +285,16 @@ function formation(club=0){
  const f442=[[.08,.5],[.25,.15],[.25,.38],[.25,.62],[.25,.85],[.48,.15],[.48,.38],[.48,.62],[.48,.85],[.75,.35],[.75,.65]];
  return [f433,f4231,f433,f4231,f442,f352,f433,f4231,f4231,f433,f433,f4231,f352,f433,f352,f433,f442,f433,f433,f442,f433,f442,f433,f433,f433,f4231,f433,f4231,f433,f4231,f442,f433][club]||f433;
 }
-function makeTeam(side,club){return formation(club).map((pos,i)=>{const row=(lineups[club]||lineups[23])[i]||[];const keeper=i===0;let px=keeper?.025:pos[0],py=keeper?.5:pos[1];let x=side==="A"?field.x+px*field.w:field.x+(1-px)*field.w;return{x,y:field.y+py*field.h,homeX:x,homeY:field.y+py*field.h,baseHomeX:x,baseHomeY:field.y+py*field.h,side,idx:i,keeper,club,ovr:playerOVRValue(club,i),stamina:1}})}
+function makeTeam(side,club){return formation(club).map((pos,i)=>{const row=lineupForClub(club)[i]||[];const keeper=i===0;let px=keeper?.025:pos[0],py=keeper?.5:pos[1];let x=side==="A"?field.x+px*field.w:field.x+(1-px)*field.w;return{x,y:field.y+py*field.h,homeX:x,homeY:field.y+py*field.h,baseHomeX:x,baseHomeY:field.y+py*field.h,side,idx:i,keeper,club,ovr:playerOVRValue(club,i),stamina:1}})}
 function start(){let a=+$("#teamA").value,b=+$("#teamB").value;if(a===b){b=(b+1)%clubs.length;$("#teamB").value=b}
 game={A:makeTeam("A",a),B:makeTeam("B",b),ball:{x:W/2,y:H/2,vx:0,vy:0,owner:null,radius:8,lockedUntil:0,lastTouchSide:"A",isShot:false},enemyFrozenUntil:0,enemySlowUntil:0,enemySlowMultiplier:.22,enemyKeeperAwayUntil:0,userKeeperAwayUntil:0,userBoostUntil:0,userBoostMultiplier:2.5,ballMagnetUntil:0,ballMagnetStrength:0,shotBoost:1,scores:[0,0],minutes:+$("#duration").value,elapsed:0,playing:true,paused:0,goalFlash:0,diff:difficulty[$("#difficulty").value],kickoffSide:"A",botWait:0,botPlan:"build",keeperCaught:false,phase:"regular",extraElapsed:0,penaltyA:0,penaltyB:0,penaltyRound:0,teammateSpeed:1,opponentWobble:0,opponentSize:1,teammateSize:1,playerAura:null,ballTrail:null,ballCurve:0,ballGravity:0,ballBounce:.45,shotBoost:1,passBoost:1,timeScale:1,pitchTint:null,weather:null,customColors:null,particles:[],weatherSeed:0,foulMeterTimer:null,foulMeterStart:0,foulMeterPosition:0,foulMeterDirection:1,foulType:null,foulSpot:null};
-selected=0;$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
+selected=nearest(game.A,W/2,H/2);$("#nameA").textContent=clubs[a][0];$("#nameB").textContent=clubs[b][0];$("#scoreA").textContent="0";$("#scoreB").textContent="0";$("#status").textContent="משחק התחיל";$("#matchInfo").textContent="רמת קושי: "+$("#difficulty").selectedOptions[0].textContent+"  |  OVR "+teamOVR(a)+" – "+teamOVR(b);$("#setup").classList.add("hidden");$("#endModal").classList.add("hidden");last=performance.now();kickoff("A");if(online.role==="host")publishOnlineState(true)}
 function reset(){game=null;$("#endModal").classList.add("hidden");$("#setup").classList.remove("hidden");$("#status").textContent="בחר משחק כדי להתחיל";$("#clock").textContent="00:00";draw()}
 function nearest(team,x,y,skipKeeper=false){let best=-1,d=Infinity;team.forEach((p,i)=>{if(skipKeeper&&p.keeper)return;let q=(p.x-x)**2+(p.y-y)**2;if(q<d){d=q;best=i}});return best}
 function controlled(){return game.A[selected]}
 function giveOwner(side,index){if(!game)return;
  game.ball.crossing=false;game.ball.lastTouchSide=side;game.ball.lastTouchIndex=index;game.ball.lockedUntil=0;game.ball.owner={side,index};let p=game[side][index];if(side==="A")selected=index;game.ball.x=p.x+(side==="A"?14:-14);game.ball.y=p.y;game.ball.vx=game.ball.vy=0}
-function kickoff(side){game.ball.x=W/2;game.ball.y=H/2;game.ball.vx=game.ball.vy=0;game.ball.owner=null;game.kickoffSide=side;game.paused=1.4;game.botWait=game.diff.wait/1000;game.A.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.B.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.ball.lockedUntil=0;if(side==="A")giveOwner("A",6);else giveOwner("B",6);selected=0;$("#status").textContent=side==="A"?"🧤 אתה השוער! לחץ X כדי לעבור לשחקן אחר":"🧤 אתה השוער! היריב מתחיל"}
+function kickoff(side){game.ball.x=W/2;game.ball.y=H/2;game.ball.vx=game.ball.vy=0;game.ball.owner=null;game.kickoffSide=side;game.paused=1.4;game.botWait=game.diff.wait/1000;game.A.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.B.forEach(p=>{p.homeX=p.baseHomeX;p.homeY=p.baseHomeY;p.x=p.homeX;p.y=p.homeY});game.ball.lockedUntil=0;if(side==="A")giveOwner("A",6);else giveOwner("B",6);selected=nearest(game.A,game.ball.x,game.ball.y);$("#status").textContent=side==="A"?"אתה שולט בשחקן הקרוב לכדור":"היריב מתחיל — אתה שולט בשחקן הקרוב לכדור"}
 function kick(pass=false,through=false){
 if(!game||!game.playing||game.paused>0)return;
 let b=game.ball,o=b.owner;if(!o||o.side!=="A")return;
@@ -758,7 +885,74 @@ const lineups={
 30:[[1,'Daniel Peretz'],[2,'Eli Dasa'],[5,'Raz Shlomo'],[4,'Stav Lemkin'],[3,'Roy Revivo'],[6,'Neta Lavi'],[8,'Dor Peretz'],[10,'Oscar Gloukh'],[7,'Manor Solomon'],[9,'Tai Baribo'],[11,'Anan Khalaili']],
 31:[[1,'Gianluigi Donnarumma'],[2,'Giovanni Di Lorenzo'],[5,'Alessandro Bastoni'],[3,'Federico Dimarco'],[4,'Riccardo Calafiori'],[8,'Sandro Tonali'],[18,'Nicolò Barella'],[6,'Davide Frattesi'],[10,'Federico Chiesa'],[9,'Mateo Retegui'],[11,'Moise Kean']]
 };
+// הרכבים ייעודיים לקבוצות ליגת העל (עונת 2026/27), לפי סגלים עדכניים.
+const worldClubLineups={
+ "Maccabi Tel Aviv":[[22,"Ofek Melika"],[2,"James Tavernier"],[6,"Tyrese Asante"],[13,"Raz Shlomo"],[3,"Roy Revivo"],[42,"Dor Peretz"],[16,"Gabi Kanichowsky"],[36,"Ido Shahar"],[77,"Osher Davida"],[9,"Ester Sokler"],[29,"Hélio Varela"]],
+ "Hapoel Tel Aviv":[[22,"Assaf Tzur"],[4,"Chico"],[5,"Fernand Mayembo"],[32,"Yannick Leliendal"],[16,"Doron Leidner"],[6,"Andrian Kraev"],[15,"Roei Alkukin"],[14,"El Yam Kancepolsky"],[35,"Douglas Owusu"],[9,"Emmanuel Boateng"],[11,"Stav Turiel"]]
+};
+const genericWorldLineup=[[1,"Goalkeeper"],[2,"Defender 1"],[3,"Defender 2"],[4,"Defender 3"],[5,"Defender 4"],[6,"Midfielder 1"],[7,"Midfielder 2"],[8,"Midfielder 3"],[9,"Forward 1"],[10,"Forward 2"],[11,"Forward 3"]];
+function lineupForClub(club){
+ // Never borrow Argentina's XI for another club. Use only that club's own
+ // verified lineup; if none is available, show a neutral placeholder roster.
+ const name=clubs[club]?.[0];
+ if(worldClubLineups[name]) return worldClubLineups[name];
+ const aliases={"RCD Espanyol de Barcelona":"RCD Espanyol","Espanyol":"RCD Espanyol","Racing de Santander":"R. Racing Club","Manchester City FC":"Manchester City","Manchester United FC":"Manchester United","Brighton":"Brighton & Hove Albion","Tottenham":"Tottenham Hotspur","AFC Bournemouth":"AFC Bournemouth"};
+ if(aliases[name]&&worldClubLineups[aliases[name]]) return worldClubLineups[aliases[name]];
+ if(lineups[club]) return lineups[club];
+ return genericWorldLineup;
+}
+// סגלי שמות אמיתיים לקבוצות לה ליגה והפרמייר ליג 2026/27.
+// שמות נלקחו מרשימות הסגלים שפורסמו לעונה; הסדר הוא מערך משחק, לא הבטחה להרכב במשחק ספציפי.
+const researchedClubLineups={
+// La Liga
+"Athletic Club":[[1,"Unai Simón"],[2,"Andoni Gorosabel"],[3,"Dani Vivian"],[4,"Aymeric Laporte"],[5,"Yuri Berchiche"],[6,"Mikel Jauregizar"],[7,"Oihan Sancet"],[8,"Iñigo Ruiz de Galarreta"],[9,"Gorka Guruzeta"],[10,"Nico Williams"],[11,"Iñaki Williams"]],
+"Atlético de Madrid":[[13,"Jan Oblak"],[14,"Marcos Llorente"],[24,"Robin Le Normand"],[17,"Dávid Hancko"],[22,"Alejandro Grimaldo"],[6,"Koke"],[5,"Johnny Cardoso"],[10,"Álex Baena"],[7,"Giuliano Simeone"],[19,"Julián Álvarez"],[9,"Alexander Sørloth"]],
+"CA Osasuna":[[1,"Sergio Herrera"],[2,"Valentín Rosier"],[24,"Alejandro Catena"],[22,"Enzo Boyomo"],[3,"Abel Bretones"],[6,"Lucas Torró"],[7,"Jon Moncayola"],[10,"Aimar Oroz"],[14,"Rubén García"],[17,"Raúl Moro"],[17,"Ante Budimir"]],
+"Celta de Vigo":[[13,"Ionut Radu"],[2,"Javi Rodríguez"],[4,"Carl Starfelt"],[20,"Marcos Alonso"],[3,"Javi Galán"],[6,"Ilaix Moriba"],[8,"Miguel Román"],[10,"Hugo Álvarez"],[7,"Williot Swedberg"],[9,"Borja Iglesias"],[10,"Iago Aspas"]],
+"Deportivo Alavés":[[1,"Antonio Sivera"],[2,"Nicolás Valentini"],[5,"Facundo Garcés"],[14,"Nahuel Tenaglia"],[17,"Jonny Otto"],[6,"Ander Guevara"],[8,"Antonio Blanco"],[10,"Carles Aleñá"],[21,"Abde Rebbach"],[11,"Toni Martínez"],[15,"Lucas Boyé"]],
+"Deportivo de La Coruña":[[1,"Leo Román"],[2,"Ximo Navarro"],[4,"Arnau Comas"],[5,"Dani Barcia"],[3,"Angeliño"],[6,"Riki Rodríguez"],[8,"Diego Villares"],[10,"Mario Soriano"],[7,"Yeremay Hernández"],[9,"Pierre-Emerick Aubameyang"],[11,"David Mella"]],
+"Elche CF":[[1,"Matías Dituro"],[2,"Buba Sangaré"],[4,"David Affengruber"],[5,"Pedro Bigas"],[3,"Adrià Pedrosa"],[6,"Marc Aguado"],[8,"Gonzalo Villar"],[10,"Facundo Buonanotte"],[7,"Germán Valera"],[9,"Lucas Cepeda"],[11,"Tete Morente"]],
+"FC Barcelona":[[1,"Joan García"],[23,"Jules Koundé"],[5,"Pau Cubarsí"],[24,"Eric García"],[3,"Alejandro Balde"],[16,"Rodri"],[8,"Pedri"],[20,"Dani Olmo"],[10,"Lamine Yamal"],[11,"Raphinha"],[17,"Anthony Gordon"]],
+"Getafe CF":[[13,"David Soria"],[2,"Kiko Femenía"],[4,"Djené Dakonam"],[15,"Abdel Abqar"],[3,"Juan Iglesias"],[6,"Mario Martín"],[8,"Javi Muñoz"],[10,"Luis Milla"],[7,"Christantus Uche"],[9,"Martín Satriano"],[11,"Borja Mayoral"]],
+"Levante UD":[[1,"Pablo Cuñat"],[2,"Víctor García"],[4,"Dela"],[5,"Mamadou Mandi"],[3,"Manu Sánchez"],[6,"Oriol Rey"],[8,"Hugo Sotelo"],[10,"Carlos Álvarez"],[7,"Thiago Fernández"],[9,"Etta Eyong"],[11,"Iván Romero"]],
+"Málaga CF":[[1,"Alfonso Herrero"],[2,"Puga"],[4,"Nelson Monte"],[5,"Álex Pastor"],[3,"Víctor García"],[6,"Izan Merino"],[8,"Carlos Dotor"],[10,"Dani Lorenzo"],[7,"David Larrubia"],[9,"Chupe"],[11,"Adrián Niño"]],
+"R. Racing Club":[[1,"Jokin Ezkieta"],[2,"Marco Sangalli"],[4,"Manu Hernando"],[5,"Facu González"],[3,"Aarón Martín"],[6,"Íñigo Sainz-Maza"],[8,"Sergio Canales"],[10,"André Almeida"],[7,"Íñigo Vicente"],[9,"Juan Carlos Arana"],[11,"Andrés Martín"]],
+"Racing Santander":[[1,"Jokin Ezkieta"],[2,"Marco Sangalli"],[4,"Manu Hernando"],[5,"Facu González"],[3,"Aarón Martín"],[6,"Íñigo Sainz-Maza"],[8,"Sergio Canales"],[10,"André Almeida"],[7,"Íñigo Vicente"],[9,"Juan Carlos Arana"],[11,"Andrés Martín"]],
+"Rayo Vallecano":[[1,"Augusto Batalla"],[2,"Andrei Rațiu"],[4,"Florian Lejeune"],[5,"Abdul Mumin"],[3,"Pep Chavarría"],[6,"Pathé Ciss"],[8,"Unai López"],[10,"Isi Palazón"],[7,"Álvaro García"],[9,"Alemao"],[11,"Jorge de Frutos"]],
+"RCD Espanyol":[[13,"Marko Dmitrović"],[23,"Omar El Hilali"],[5,"Clemens Riedel"],[6,"Leandro Cabrera"],[3,"Quilindschy Hartman"],[21,"Roger Hinojo"],[10,"Pol Lozano"],[8,"Edu Expósito"],[26,"Rafel Bauzà"],[11,"Pere Milla"],[9,"Roberto Fernández"]],
+"Real Betis":[[1,"Álvaro Vallés"],[2,"Ángel Ortiz"],[3,"Diego Llorente"],[16,"Valentín Gómez"],[15,"Fran García"],[21,"Marc Roca"],[6,"Álvaro Fidalgo"],[18,"Nelson Deossa"],[7,"Antony"],[9,"Cucho Hernández"],[10,"Abde Ezzalzouli"]],
+"Real Madrid":[[1,"Thibaut Courtois"],[8,"Federico Valverde"],[3,"Éder Militão"],[22,"Antonio Rüdiger"],[17,"Marc Cucurella"],[14,"Aurélien Tchouaméni"],[20,"Bernardo Silva"],[15,"Arda Güler"],[25,"Yan Diomande"],[10,"Kylian Mbappé"],[7,"Vinícius Júnior"]],
+"Real Sociedad":[[1,"Álex Remiro"],[2,"Jon Aramburu"],[5,"Igor Zubeldia"],[6,"Jon Martín"],[3,"Sergio Gómez"],[8,"Beñat Turrientes"],[4,"Yangel Herrera"],[10,"Carlos Soler"],[7,"Takefusa Kubo"],[9,"Mikel Oyarzabal"],[11,"Gonçalo Guedes"]],
+"Sevilla FC":[[1,"Odysseas Vlachodimos"],[2,"Juanlu Sánchez"],[4,"José Ángel Carmona"],[5,"Kike Salas"],[3,"Gabriel Suazo"],[6,"Lucien Agoumé"],[8,"Manu Bueno"],[10,"Peque Fernández"],[7,"Rubén Vargas"],[9,"Isaac Romero"],[11,"Chidera Ejuke"]],
+"Valencia CF":[[1,"Stole Dimitrievski"],[2,"Thierry Correia"],[4,"Mouctar Diakhaby"],[5,"César Tárrega"],[3,"José Copete"],[6,"Guido Rodríguez"],[8,"Javi Guerra"],[10,"Harvey Elliott"],[7,"Arnaut Danjuma"],[9,"Hugo Duro"],[11,"Umar Sadiq"]],
+"Villarreal CF":[[1,"Luiz Júnior"],[2,"Santiago Mouriño"],[6,"Logan Costa"],[4,"Renato Veiga"],[3,"Sergi Cardona"],[16,"Thomas Partey"],[5,"Pape Gueye"],[10,"Alberto Moleiro"],[11,"Tajon Buchanan"],[9,"Tani Oluwaseyi"],[22,"Ayoze Pérez"]],
+// Premier League
+"AFC Bournemouth":[[1,"Djorde Petrovic"],[2,"Adam Smith"],[5,"Marcos Senesi"],[27,"James Hill"],[3,"Adrien Truffert"],[12,"Tyler Adams"],[4,"Lewis Cook"],[10,"Alex Scott"],[7,"Marcus Tavernier"],[9,"Evanilson"],[11,"Justin Kluivert"]],
+"Arsenal":[[22,"David Raya"],[12,"Jurriën Timber"],[2,"William Saliba"],[6,"Gabriel Magalhães"],[5,"Riccardo Calafiori"],[41,"Declan Rice"],[39,"Bruno Guimarães"],[8,"Martin Ødegaard"],[7,"Bukayo Saka"],[14,"Viktor Gyökeres"],[10,"Eberechi Eze"]],
+"Aston Villa":[[1,"Marco Bizot"],[2,"Matty Cash"],[4,"Ezri Konsa"],[14,"Pau Torres"],[22,"Ian Maatsen"],[6,"Boubacar Kamara"],[8,"Leon Goretzka"],[7,"John McGinn"],[10,"Emiliano Buendía"],[9,"Nicolas Jackson"],[11,"Alejandro Garnacho"]],
+"Brentford":[[1,"Caoimhín Kelleher"],[2,"Michael Kayode"],[22,"Nathan Collins"],[4,"Sepp van den Berg"],[3,"Rico Henry"],[6,"Vitaly Janelt"],[8,"Mathias Jensen"],[24,"Mikkel Damsgaard"],[7,"Kevin Schade"],[9,"Igor Thiago"],[11,"Dango Ouattara"]],
+"Brighton & Hove Albion":[[1,"Bart Verbruggen"],[24,"Ferdi Kadıoğlu"],[5,"Lewis Dunk"],[29,"Jan Paul van Hecke"],[30,"Maxim De Cuyper"],[20,"Carlos Baleba"],[13,"Pascal Groß"],[8,"Yasin Ayari"],[7,"Yankuba Minteh"],[18,"Georginio Rutter"],[22,"Kaoru Mitoma"]],
+"Chelsea":[[1,"Djordje Petrovic"],[24,"Reece James"],[6,"Levi Colwill"],[5,"Wesley Fofana"],[3,"Malo Gusto"],[25,"Moisés Caicedo"],[8,"Romeo Lavia"],[10,"Cole Palmer"],[18,"Morgan Rogers"],[41,"Estevão"],[20,"João Pedro"]],
+"Coventry City":[[1,"Carl Rushworth"],[27,"Milan van Ewijk"],[4,"Joel Latibeaudiere"],[5,"Ethan Pinnock"],[3,"Jay Dasilva"],[6,"Matt Grimes"],[8,"Jack Rudoni"],[10,"Gustavo Hamer"],[7,"Tatsuhiro Sakamoto"],[9,"Ellis Simms"],[11,"Haji Wright"]],
+"Crystal Palace":[[1,"Dean Henderson"],[2,"Daniel Muñoz"],[5,"Chris Richards"],[6,"Axel Disasi"],[3,"Tyrick Mitchell"],[8,"Adam Wharton"],[20,"Adam Doucouré"],[18,"Daichi Kamada"],[7,"Yeremy Pino"],[9,"Jean-Philippe Mateta"],[11,"Ismaïla Sarr"]],
+"Everton":[[1,"Jordan Pickford"],[2,"Nathan Patterson"],[6,"James Tarkowski"],[32,"Jarrad Branthwaite"],[18,"Vitalii Mykolenko"],[37,"James Garner"],[8,"Kiernan Dewsbury-Hall"],[10,"Jack Grealish"],[7,"Brennan Johnson"],[9,"Thierno Barry"],[11,"Carlos Alcaraz"]],
+"Fulham":[[1,"Bernd Leno"],[2,"Kenny Tete"],[5,"Joachim Andersen"],[3,"Calvin Bassey"],[33,"Antonee Robinson"],[16,"Sander Berge"],[20,"Sasa Lukic"],[10,"Emile Smith Rowe"],[8,"Alex Iwobi"],[7,"Harry Wilson"],[9,"Raúl Jiménez"]],
+"Hull City":[[1,"Ivor Pandur"],[2,"Lewie Coyle"],[5,"Charlie Hughes"],[4,"John Egan"],[3,"Ryan Giles"],[6,"Regan Slater"],[8,"Matt Crooks"],[10,"Abdülkadir Ömür"],[7,"Jaden Philogene"],[9,"João Pedro"],[11,"Liam Delap"]],
+"Ipswich Town":[[1,"Arijanet Muric"],[2,"Ben Johnson"],[5,"Dara O'Shea"],[6,"Jacob Greaves"],[3,"Leif Davis"],[8,"Sam Morsy"],[25,"Massimo Luongo"],[10,"Conor Chaplin"],[7,"Omari Hutchinson"],[9,"Liam Delap"],[11,"Nathan Broadhead"]],
+"Leeds United":[[1,"Illan Meslier"],[2,"Jayden Bogle"],[5,"Joe Rodon"],[6,"Pascal Struijk"],[3,"Junior Firpo"],[8,"Ethan Ampadu"],[4,"Ao Tanaka"],[10,"Brenden Aaronson"],[7,"Daniel James"],[9,"Dominic Calvert-Lewin"],[11,"Wilfried Gnonto"]],
+"Liverpool":[[1,"Alisson Becker"],[30,"Jeremie Frimpong"],[5,"Jérémy Jacquet"],[4,"Ronald Araújo"],[6,"Milos Kerkez"],[38,"Ryan Gravenberch"],[8,"Dominik Szoboszlai"],[7,"Florian Wirtz"],[22,"Victor Muñoz"],[9,"Alexander Isak"],[29,"Bradley Barcola"]],
+"Manchester City":[[1,"Gianluigi Donnarumma"],[27,"Matheus Nunes"],[6,"Marc Guéhi"],[24,"Joško Gvardiol"],[33,"Nico O'Reilly"],[5,"Elliot Anderson"],[17,"Ayyoub Bouaddi"],[47,"Phil Foden"],[10,"Rayan Cherki"],[11,"Iliman Ndiaye"],[9,"Erling Haaland"]],
+"Manchester United":[[1,"Senne Lammens"],[3,"Noussair Mazraoui"],[5,"Harry Maguire"],[15,"Leny Yoro"],[6,"Lisandro Martínez"],[18,"Youri Tielemans"],[37,"Kobbie Mainoo"],[16,"Amad Diallo"],[8,"Bruno Fernandes"],[19,"Bryan Mbeumo"],[11,"Joshua Zirkzee"]],
+"Newcastle United":[[1,"Nick Pope"],[2,"Kieran Trippier"],[5,"Sven Botman"],[4,"Fabian Schär"],[3,"Lewis Hall"],[39,"Bruno Guimarães"],[8,"Sandro Tonali"],[7,"Joelinton"],[10,"Anthony Gordon"],[9,"Alexander Isak"],[11,"Harvey Barnes"]],
+"Nottingham Forest":[[1,"Matz Sels"],[34,"Ola Aina"],[31,"Nikola Milenković"],[5,"Murillo"],[3,"Neco Williams"],[8,"Elliot Anderson"],[6,"Ibrahim Sangaré"],[10,"Morgan Gibbs-White"],[7,"Callum Hudson-Odoi"],[9,"Chris Wood"],[11,"Anthony Elanga"]],
+"Sunderland":[[1,"Robin Roefs"],[2,"Trai Hume"],[5,"Daniel Ballard"],[6,"Omar Alderete"],[3,"Dennis Cirkin"],[8,"Dan Neil"],[7,"Jobe Bellingham"],[10,"Enzo Le Fée"],[11,"Simon Adingra"],[9,"Wilson Isidor"],[14,"Eliezer Mayenda"]],
+"Tottenham Hotspur":[[31,"Antonín Kinský"],[23,"Pedro Porro"],[37,"Micky van de Ven"],[4,"Jan Paul van Hecke"],[3,"Andy Robertson"],[6,"Sandro Tonali"],[14,"Mateus Fernandes"],[20,"Mohammed Kudus"],[10,"James Maddison"],[7,"Xavi Simons"],[19,"Dominic Solanke"]]
+};
+// התאמה לפי שם המועדון, כדי שגם עותק של מועדון שמגיע מהבחירה העולמית יקבל סגל.
+Object.entries(researchedClubLineups).forEach(([name,rows])=>{worldClubLineups[name]=rows;});
 const playerOVR={
+"Ofek Melika":79,"James Tavernier":84,"Tyrese Asante":81,"Raz Shlomo":80,"Roy Revivo":80,"Dor Peretz":84,"Gabi Kanichowsky":83,"Ido Shahar":79,"Osher Davida":80,"Ester Sokler":82,"Hélio Varela":80,
+"Assaf Tzur":77,"Chico":78,"Fernand Mayembo":80,"Yannick Leliendal":77,"Doron Leidner":78,"Andrian Kraev":81,"Roei Alkukin":79,"El Yam Kancepolsky":78,"Douglas Owusu":80,"Emmanuel Boateng":81,"Stav Turiel":78,
 "Lamine Yamal":96,"Erling Haaland":95,"Kylian Mbappé":95,"Jude Bellingham":94,
 "Vinícius Júnior":94,"Harry Kane":94,"Michael Olise":93,"Pedri":93,"Raphinha":93,
 "Rodri":93,"Bukayo Saka":93,"Mohamed Salah":92,"Lautaro Martínez":92,
@@ -999,13 +1193,13 @@ const playerOVR={
 };
 const teamBaseOVR=[91,92,92,91,87,90,86,93,82,89,88,87,86,92,88,84,80,92,85,82,86,77,83,92,89,91,90,90,87,87,76,88];
 function playerOVRValue(club,index){
- const row=(lineups[club]||lineups[23])[index];
+ const row=lineupForClub(club)[index];
  const name=row?.[1]||"";
  if(playerOVR[name]!=null)return playerOVR[name];
  return 75;
 }
 function teamOVR(club){
- const values=(lineups[club]||lineups[23]).map((_,i)=>playerOVRValue(club,i));
+ const values=lineupForClub(club).map((_,i)=>playerOVRValue(club,i));
  return Math.round(values.reduce((a,b)=>a+b,0)/values.length);
 }
 function renderOVRPreview(){
@@ -1013,7 +1207,7 @@ function renderOVRPreview(){
  if(!host||!lineups)return;
  const ids=[Number(document.getElementById("teamA").value)||0,Number(document.getElementById("teamB").value)||1];
  host.innerHTML=ids.map((club,side)=>{
-  const rows=lineups[club]||lineups[23];
+  const rows=lineupForClub(club);
   const teamName=clubs[club]?.[0]||"קבוצה";
   const roster=rows.map((row,i)=>{
    const rating=playerOVRValue(club,i);
@@ -1038,7 +1232,7 @@ function initCustomPlayerCreator(){
   if(slot===9)return "חלוץ";
   return "כנף שמאל";
  }
- function refreshSlots(){const id=Number(teamSel.value)||0;const rows=lineups[id]||lineups[23];slotSel.innerHTML=rows.map((r,i)=>`<option value="${i}">${i+1}. ${r[1]}</option>`).join("");positionSel.value=defaultPosition(Number(slotSel.value)||0);}
+ function refreshSlots(){const id=Number(teamSel.value)||0;const rows=lineupForClub(id);slotSel.innerHTML=rows.map((r,i)=>`<option value="${i}">${i+1}. ${r[1]}</option>`).join("");positionSel.value=defaultPosition(Number(slotSel.value)||0);}
  teamSel.addEventListener("change",refreshSlots);slotSel.addEventListener("change",()=>{positionSel.value=defaultPosition(Number(slotSel.value)||0);});refreshSlots();
  try{const saved=JSON.parse(localStorage.getItem("footballChampionsCustomPlayers")||"[]");saved.forEach(item=>{if(!lineups[item.team]||!lineups[item.team][item.slot])return;lineups[item.team][item.slot]=[item.number??lineups[item.team][item.slot][0],item.name,item.position||""];playerOVR[item.name]=item.ovr;});renderOVRPreview();}catch(e){console.warn("Could not load custom players",e);}
  document.getElementById("createCustomPlayerBtn").addEventListener("click",()=>{
@@ -1061,7 +1255,7 @@ function playerOVRFactor(p){
  return individual*team;
 }
 
-function playerInfo(p,i){const row=(lineups[p.club]||lineups[23])[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
+function playerInfo(p,i){const rows=lineupForClub(p.club)||genericWorldLineup;const row=rows[i]||genericWorldLineup[i];return {number:row?.[0]??(i+1),name:row?.[1]??`Player ${i+1}`,ovr:p.ovr??playerOVRValue(p.club,i),role:i===0?"GK":""}}
 function drawShirt(p,side,i,color,scale){
  const info=playerInfo(p,i),keeper=!!p.keeper,sz=(keeper?17:14)*scale;
  ctx.save();ctx.translate(p.x,p.y);
